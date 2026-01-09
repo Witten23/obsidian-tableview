@@ -25,7 +25,17 @@ const NumberEditor: React.FC<NumberEditorProps> = ({
   useEffect(() => {
     if (autoFocus && inputRef.current) {
       inputRef.current.focus();
-      inputRef.current.select();
+      // number input 不支持 setSelectionRange，使用 setTimeout 延迟选中
+      setTimeout(() => {
+        if (inputRef.current) {
+          try {
+            const len = inputRef.current.value.length;
+            inputRef.current.setSelectionRange(len, len);
+          } catch (e) {
+            // number input 不支持，忽略错误
+          }
+        }
+      }, 0);
     }
   }, [autoFocus]);
 

@@ -196,7 +196,7 @@ const TableView: React.FC<TableViewProps> = ({
       className="table-view"
       style={{
         fontSize: `${settings.tableFontSize}px`,
-        '--row-height': `${settings.tableRowHeight}px`
+        ['--row-height' as any]: `${settings.tableRowHeight}px`
       } as React.CSSProperties}
     >
       {/* 表格容器 */}

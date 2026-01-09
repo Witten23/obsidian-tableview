@@ -25,7 +25,8 @@ const TextEditor: React.FC<TextEditorProps> = ({
   useEffect(() => {
     if (autoFocus && inputRef.current) {
       inputRef.current.focus();
-      inputRef.current.select();
+      const len = inputRef.current.value.length;
+      inputRef.current.setSelectionRange(len, len);
     }
   }, [autoFocus]);
 

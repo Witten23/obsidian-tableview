@@ -91,31 +91,16 @@ export class SettingTab extends PluginSettingTab {
         })
       );
 
-    new Setting(containerEl)
-      .setName(t(lang, 'settings.pageSize'))
-      .setDesc(t(lang, 'settings.pageSizeDesc'))
-      .addText(text => text
-        .setPlaceholder('50')
-        .setValue(String(this.plugin.settings.pageSize))
-        .onChange(async (value) => {
-          const num = parseInt(value);
-          if (!isNaN(num) && num > 0) {
-            this.plugin.settings.pageSize = num;
-            await this.plugin.saveSettings();
-          }
-        })
-      );
-
     // 表格样式设置
     new Setting(containerEl)
       .setName('表格字体大小')
-      .setDesc('设置表格内容的字体大小(像素),建议范围: 12-16')
+      .setDesc('设置表格内容的字体大小(像素)')
       .addText(text => text
         .setPlaceholder('14')
         .setValue(String(this.plugin.settings.tableFontSize))
         .onChange(async (value) => {
           const num = parseInt(value);
-          if (!isNaN(num) && num >= 10 && num <= 20) {
+          if (!isNaN(num) && num > 0) {
             this.plugin.settings.tableFontSize = num;
             await this.plugin.saveSettings();
           }

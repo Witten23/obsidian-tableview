@@ -140,6 +140,10 @@
   --row-height: 36px; /* 默认行高,可通过设置覆盖 */
 }
 
+.table-view * {
+  font-size: inherit !important;
+}
+
 .table-container {
   flex: 1;
   overflow: auto;
@@ -155,7 +159,7 @@
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 500;
-  font-size: 0.8em;
+  font-size: inherit;
   color: var(--text-muted);
   background-color: transparent;
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
@@ -173,6 +177,7 @@
   border-right: none;
   color: var(--text-normal);
   height: var(--row-height);
+  vertical-align: middle;
 }
 
 .tableview-table tr:hover td {
@@ -185,9 +190,10 @@
   text-align: center;
   padding: 0 0.5rem;
   color: var(--text-faint);
-  font-size: 0.75em;
+  font-size: inherit;
   font-weight: 400;
   position: relative;
+  vertical-align: middle;
 }
 
 /* 加载状态 */
@@ -583,6 +589,7 @@
   display: flex;
   align-items: center;
   width: 100%;
+  font-size: inherit;
 }
 
 .editable-cell.editable {
@@ -599,10 +606,11 @@
 }
 
 .editable-cell.editing {
-  padding: 0.25rem; /* 给蓝色边框留出空间 */
+  padding: 0;
   background-color: transparent;
   display: flex;
   align-items: center;
+  height: 100%;
 }
 
 .cell-saving {
@@ -619,25 +627,24 @@
 .cell-editor {
   width: 100%;
   height: 100%;
-  padding: 0.5em 0.75rem;
-  border: 2px solid #3b82f6; /* 蓝色边框 */
-  border-radius: 4px;
-  background-color: var(--background-primary);
+  padding: 0 0.75rem;
+  border: none !important;
+  border-radius: 0;
+  background-color: transparent !important;
   color: var(--text-normal);
-  font-size: 1em;
+  font-size: inherit;
   font-family: inherit;
-  line-height: 1.5;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); /* 蓝色光晕 */
+  line-height: var(--row-height);
+  outline: none !important;
+  box-shadow: none !important;
   box-sizing: border-box;
-  min-height: var(--row-height);
 }
 
 .cell-editor:focus {
-  border-color: #3b82f6;
-  background-color: var(--background-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-  outline: none;
+  border: none !important;
+  background-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* 文本编辑器 */
@@ -737,6 +744,8 @@
   padding: 0;
   position: relative;
   vertical-align: middle;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+  background-color: var(--background-primary);
 }
 
 .tableview-table td .editable-cell.editing {
