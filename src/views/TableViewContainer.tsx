@@ -1,0 +1,233 @@
+import React, { useEffect, useState } from 'react';
+import TableView from './table/TableView';
+import ChartView from './chart/ChartView';
+import CalendarView from './calendar/CalendarView';
+import KanbanView from './kanban/KanbanView';
+import ViewSwitcher from '../components/ViewSwitcher';
+import Toolbar from '../components/Toolbar';
+import { TableData } from '../types/table';
+import { ViewType } from '../types/view';
+import { DataService } from '../services/DataService';
+import TableViewPlugin from '../main';
+
+interface TableViewContainerProps {
+  config: any;
+  plugin: TableViewPlugin;
+  sourcePath: string;
+}
+
+/**
+ * 表格视图容器组件
+ */
+const TableViewContainer: React.FC<TableViewContainerProps> = ({
+  config,
+  plugin,
+  sourcePath
+}) => {
+  const [tableData, setTableData] = useState<TableData | null>(null);
+  const [currentView, setCurrentView] = useState<ViewType>(
+    config.view || ViewType.TABLE
+  );
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([]);
+
+  // 加载数据
+  useEffect(() => {
+    loadData();
+  }, [config.source, config.tableContent, sourcePath]);
+
+  // 初始化可见列
+  useEffect(() => {
+    if (tableData) {
+      setVisibleColumns(tableData.columns.map(col => col.id));
+    }
+  }, [tableData]);
+
+  const loadData = async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+
+      const dataService = new DataService(plugin.app);
+
+      // 确定数据源
+      const source = config.source || sourcePath;
+      const data = await dataService.loadTableData(source, config.tableContent);
+
+      setTableData(data);
+    } catch (err: any) {
+      setError(err.message);
+      console.error('Error loading table data:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // 保存数据
+  const handleSave = async (newData: TableData) => {
+    try {
+      const dataService = new DataService(plugin.app);
+      await dataService.saveTableData(newData);
+      setTableData(newData);
+    } catch (err) {
+      console.error('Error saving table data:', err);
+      throw err;
+    }
+  };
+
+  // 添加新行
+  const handleAddRow = async (newRow: any) => {
+    if (!tableData) return;
+
+    const updatedData = {
+      ...tableData,
+      rows: [...tableData.rows, newRow]
+    };
+
+    try {
+      await handleSave(updatedData);
+    } catch (err) {
+      console.error('Error adding row:', err);
+      alert('添加行失败,请重试');
+    }
+  };
+
+  // 删除行
+  const handleDeleteRow = async (rowId: string) => {
+    if (!tableData) return;
+
+    const updatedData = {
+      ...tableData,
+      rows: tableData.rows.filter(row => row.id !== rowId)
+    };
+
+    try {
+      await handleSave(updatedData);
+    } catch (err) {
+      console.error('Error deleting row:', err);
+      alert('删除行失败,请重试');
+    }
+  };
+
+  // 筛选处理
+  const handleFilter = (columnId: string, value: string) => {
+    setColumnFilters(prev => ({ ...prev, [columnId]: value }));
+  };
+
+  // 切换列可见性
+  const handleToggleColumnVisibility = (columnId: string) => {
+    setVisibleColumns(prev =>
+      prev.includes(columnId)
+        ? prev.filter(id => id !== columnId)
+        : [...prev, columnId]
+    );
+  };
+
+  // 切换所有列可见性
+  const handleToggleAllColumnsVisibility = () => {
+    if (!tableData) return;
+    setVisibleColumns(prev =>
+      prev.length === tableData.columns.length
+        ? []
+        : tableData.columns.map(col => col.id)
+    );
+  };
+
+  // 加载中状态
+  if (isLoading) {
+    return (
+      <div className="tableview-loading">
+        <div className="loading-spinner"></div>
+        <div>正在加载表格数据...</div>
+      </div>
+    );
+  }
+
+  // 错误状态
+  if (error) {
+    return (
+      <div className="tableview-error">
+        <div className="error-icon">⚠️</div>
+        <div className="error-message">{error}</div>
+        <button onClick={loadData}>重试</button>
+      </div>
+    );
+  }
+
+  // 无数据状态
+  if (!tableData) {
+    return (
+      <div className="tableview-empty">
+        <div>未找到表格数据</div>
+      </div>
+    );
+  }
+
+  // 渲染视图
+  const renderView = () => {
+    switch (currentView) {
+      case ViewType.TABLE:
+        return (
+          <TableView
+            tableData={tableData}
+            onSave={handleSave}
+            settings={plugin.settings}
+            columnFilters={columnFilters}
+            visibleColumns={visibleColumns}
+            onDeleteRow={handleDeleteRow}
+          />
+        );
+      case ViewType.CHART:
+        return (
+          <ChartView
+            tableData={tableData}
+            settings={plugin.settings}
+          />
+        );
+      case ViewType.CALENDAR:
+        return (
+          <CalendarView
+            tableData={tableData}
+            settings={plugin.settings}
+          />
+        );
+      case ViewType.KANBAN:
+        return (
+          <KanbanView
+            tableData={tableData}
+            settings={plugin.settings}
+          />
+        );
+      default:
+        return <div>不支持的视图类型</div>;
+    }
+  };
+
+  return (
+    <div className="tableview-container">
+      <div className="tableview-header">
+        <ViewSwitcher
+          currentView={currentView}
+          onViewChange={setCurrentView}
+        />
+        <Toolbar
+          tableData={tableData}
+          currentView={currentView}
+          onRefresh={loadData}
+          onAddRow={handleAddRow}
+          onFilter={handleFilter}
+          onToggleColumnVisibility={handleToggleColumnVisibility}
+          onToggleAllColumnsVisibility={handleToggleAllColumnsVisibility}
+          visibleColumns={visibleColumns}
+        />
+      </div>
+      <div className="tableview-content">
+        {renderView()}
+      </div>
+    </div>
+  );
+};
+
+export default TableViewContainer;

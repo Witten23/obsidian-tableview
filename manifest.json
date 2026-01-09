@@ -1,0 +1,11 @@
+{
+  "id": "obsidian-tableview",
+  "name": "TableView Enhanced",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Enhanced table view with multiple visualization modes: table, chart, calendar and kanban",
+  "author": "Your Name",
+  "authorUrl": "https://github.com/yourusername",
+  "fundingUrl": "https://buymeacoffee.com/yourusername",
+  "isDesktopOnly": false
+}

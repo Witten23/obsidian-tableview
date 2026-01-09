@@ -1,0 +1,45 @@
+{
+  "name": "obsidian-tableview",
+  "version": "0.1.0",
+  "description": "Enhanced table view plugin with charts, calendar and more",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "deploy": "npm run build && cp styles/main.css styles.css && cp main.js manifest.json styles.css \"/d/个人资料/obsidian/知识库/.obsidian/plugins/obsidian-tableview/\"",
+    "version": "node version-bump.mjs && git add manifest.json versions.json"
+  },
+  "keywords": [
+    "obsidian",
+    "table",
+    "chart",
+    "calendar"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.19.10",
+    "obsidian": "latest",
+    "tslib": "^2.6.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@fullcalendar/daygrid": "^6.1.10",
+    "@fullcalendar/interaction": "^6.1.10",
+    "@fullcalendar/list": "^6.1.20",
+    "@fullcalendar/react": "^6.1.10",
+    "@fullcalendar/timegrid": "^6.1.20",
+    "@tanstack/react-table": "^8.11.2",
+    "@tanstack/react-virtual": "^3.13.18",
+    "date-fns": "^3.0.6",
+    "echarts": "^5.4.3",
+    "echarts-for-react": "^3.0.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zustand": "^4.4.7"
+  }
+}

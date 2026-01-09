@@ -1,0 +1,1583 @@
+/* TableView Plugin - Main Styles */
+
+/* 容器样式 */
+.tableview-container {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+  background-color: var(--background-primary);
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+
+.tableview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tableview-content {
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 视图切换器 */
+.view-switcher {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.tableview-container .view-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4rem 0.75rem;
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.15s ease;
+  font-weight: 400;
+}
+
+.tableview-container .view-switcher-btn:hover {
+  color: var(--text-normal);
+}
+
+.tableview-container .view-switcher-btn.active {
+  background-color: var(--background-secondary) !important;
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: 6px !important;
+  font-weight: 500;
+}
+
+.tableview-container .view-switcher-btn .view-icon {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.tableview-container .view-switcher-btn.active .view-icon {
+  opacity: 1;
+}
+
+.tableview-container .view-switcher-btn .view-label {
+  font-weight: inherit;
+}
+
+/* 工具栏 */
+.tableview-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toolbar-left {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.data-count {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background-color: var(--background-modifier-hover);
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.toolbar-right {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.toolbar-btn {
+  padding: 0.375rem;
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+  min-width: auto;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.toolbar-btn:hover {
+  background-color: var(--background-modifier-hover) !important;
+}
+
+/* 表格视图 */
+.table-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  --row-height: 36px; /* 默认行高,可通过设置覆盖 */
+}
+
+.table-container {
+  flex: 1;
+  overflow: auto;
+  padding: 0 1rem; /* 左右内边距,避免内容紧贴边缘 */
+}
+
+.tableview-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tableview-table th {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 500;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  background-color: transparent;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-left: none;
+  border-right: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tableview-table td {
+  padding: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  border-left: none;
+  border-right: none;
+  color: var(--text-normal);
+  height: var(--row-height);
+}
+
+.tableview-table tr:hover td {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.row-number-header,
+.row-number {
+  width: 50px;
+  text-align: center;
+  padding: 0 0.5rem;
+  color: var(--text-faint);
+  font-size: 0.75em;
+  font-weight: 400;
+  position: relative;
+}
+
+/* 加载状态 */
+.tableview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: var(--text-muted);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--background-modifier-border);
+  border-top-color: var(--interactive-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 错误状态 */
+.tableview-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.error-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.error-message {
+  color: var(--text-error);
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.tableview-error button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+/* 空状态 */
+.tableview-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+/* 图表视图占位符 */
+.chart-view,
+.calendar-view {
+  padding: 2rem;
+  text-align: center;
+}
+
+.chart-placeholder,
+.calendar-placeholder {
+  padding: 3rem;
+  border: 2px dashed var(--background-modifier-border);
+  border-radius: 8px;
+  color: var(--text-muted);
+}
+
+.chart-placeholder p,
+.calendar-placeholder p {
+  margin: 0.5rem 0;
+}
+
+/* TanStack Table 增强功能样式 */
+
+/* 表格工具栏 */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+.table-info {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* 列可见性菜单 */
+.column-visibility-menu {
+  position: relative;
+}
+
+.column-visibility-menu .dropdown-content {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.25rem;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  box-shadow: var(--shadow-s);
+  min-width: 200px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 1000;
+  padding: 0.5rem;
+}
+
+.column-visibility-menu:hover .dropdown-content,
+.column-visibility-menu:focus-within .dropdown-content {
+  display: block;
+}
+
+.column-visibility-menu label {
+  display: flex;
+  align-items: center;
+  padding: 0.5rem;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.column-visibility-menu label:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.column-visibility-menu input[type="checkbox"] {
+  margin-right: 0.5rem;
+}
+
+/* 筛选菜单 */
+.filter-menu {
+  position: relative;
+}
+
+.filter-dropdown {
+  display: block;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 0.25rem;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 250px;
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 1000;
+  padding: 0.75rem;
+}
+
+.filter-item {
+  margin-bottom: 0.75rem;
+}
+
+.filter-item:last-child {
+  margin-bottom: 0;
+}
+
+.filter-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.filter-input-field {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.875rem;
+}
+
+.filter-input-field:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+/* 可排序列样式 */
+.tableview-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.tableview-table th.sortable:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sort-indicator {
+  color: var(--interactive-accent);
+  font-weight: bold;
+}
+
+/* 列过滤输入 */
+.filter-input {
+  margin-top: 0.5rem;
+}
+
+.column-filter {
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.75rem;
+}
+
+.column-filter:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+/* 列调整大小手柄 */
+.resizer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 5px;
+  background: rgba(0, 0, 0, 0.1);
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.tableview-table th {
+  position: relative;
+}
+
+.tableview-table th:hover .resizer {
+  opacity: 1;
+}
+
+.resizer.isResizing {
+  background: var(--interactive-accent);
+  opacity: 1;
+}
+
+/* 分页控制 */
+.table-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border-top: 1px solid var(--background-modifier-border);
+  background-color: var(--background-secondary);
+}
+
+.pagination-info {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.pagination-btn {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pagination-btn:hover:not(:disabled) {
+  background-color: var(--background-modifier-hover);
+}
+
+.pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-size-control {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+}
+
+.page-input {
+  width: 60px;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  text-align: center;
+}
+
+.page-size-select {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.page-input:focus,
+.page-size-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .tableview-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .view-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .view-label {
+    display: none;
+  }
+
+  .toolbar-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .table-toolbar,
+  .table-pagination {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .pagination-controls {
+    flex-wrap: wrap;
+  }
+
+  .page-size-control {
+    width: 100%;
+  }
+}
+
+/* 可编辑单元格样式 */
+.editable-cell {
+  min-height: var(--row-height);
+  padding: 0.5em 0.75rem;
+  border-radius: 0;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.editable-cell.editable {
+  cursor: text;
+}
+
+.editable-cell.editable:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+  box-shadow: none;
+}
+
+.editable-cell.readonly {
+  cursor: default;
+}
+
+.editable-cell.editing {
+  padding: 0.25rem; /* 给蓝色边框留出空间 */
+  background-color: transparent;
+  display: flex;
+  align-items: center;
+}
+
+.cell-saving {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  color: var(--text-muted);
+  font-size: 0.75em;
+  font-style: italic;
+}
+
+/* 单元格编辑器通用样式 */
+.cell-editor {
+  width: 100%;
+  height: 100%;
+  padding: 0.5em 0.75rem;
+  border: 2px solid #3b82f6; /* 蓝色边框 */
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 1em;
+  font-family: inherit;
+  line-height: 1.5;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); /* 蓝色光晕 */
+  box-sizing: border-box;
+  min-height: var(--row-height);
+}
+
+.cell-editor:focus {
+  border-color: #3b82f6;
+  background-color: var(--background-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+  outline: none;
+}
+
+/* 文本编辑器 */
+.text-editor {
+  min-width: auto;
+}
+
+/* 数字编辑器 */
+.number-editor {
+  min-width: auto;
+  text-align: left;
+}
+
+.number-editor::-webkit-outer-spin-button,
+.number-editor::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.number-editor[type=number] {
+  -moz-appearance: textfield;
+}
+
+/* 日期编辑器 */
+.date-editor {
+  min-width: auto;
+}
+
+.date-editor::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: var(--icon-color-focused);
+}
+
+/* 选择器编辑器 */
+.select-editor {
+  min-width: auto;
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+  padding: 0.75rem;
+}
+
+.select-editor.multi-select {
+  min-height: 80px;
+}
+
+.select-editor option {
+  padding: 0.375rem 0.5rem;
+}
+
+.select-editor option:checked {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+/* 复选框编辑器 */
+.checkbox-editor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  min-height: 2rem;
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.checkbox-editor input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: pointer;
+  margin: 0;
+}
+
+/* 编辑器错误状态 */
+.cell-editor.error {
+  border-color: var(--text-error);
+}
+
+.cell-editor-error {
+  position: absolute;
+  bottom: -1.5rem;
+  left: 0;
+  padding: 0.25rem 0.5rem;
+  background-color: var(--background-modifier-error);
+  border: 1px solid var(--text-error);
+  border-radius: 4px;
+  color: var(--text-error);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  z-index: 1000;
+  box-shadow: var(--shadow-s);
+}
+
+/* 编辑模式下的表格单元格 */
+.tableview-table td:has(.editable-cell.editing) {
+  padding: 0;
+  position: relative;
+  vertical-align: middle;
+}
+
+.tableview-table td .editable-cell.editing {
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+  width: 100%;
+}
+
+/* 聚合统计底栏样式 */
+.aggregation-footer {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background-color: transparent;
+  font-weight: 400;
+  padding: 0.75rem 0;
+}
+
+.aggregation-row {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  gap: 2rem;
+}
+
+.aggregation-cell {
+  flex: none;
+  padding: 0;
+  border-right: none;
+  cursor: default;
+  transition: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.aggregation-cell:last-child {
+  border-right: none;
+}
+
+.aggregation-cell:hover {
+  background-color: transparent;
+}
+
+.aggregation-cell.row-number-cell {
+  flex: 0 0 50px;
+  justify-content: flex-start;
+  padding-left: 0;
+  cursor: default;
+}
+
+.aggregation-cell.row-number-cell:hover {
+  background-color: transparent;
+}
+
+.aggregation-type {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.aggregation-value {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.aggregation-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* 聚合统计响应式设计 */
+@media (max-width: 768px) {
+  .aggregation-cell {
+    padding: 0.5rem;
+  }
+
+  .aggregation-type {
+    font-size: 0.65rem;
+  }
+
+  .aggregation-value {
+    font-size: 0.75rem;
+  }
+}
+
+/* 图表视图样式 */
+.chart-view {
+  padding: 1rem;
+}
+
+.chart-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--background-secondary);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.chart-controls-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.control-label {
+  font-weight: 600;
+  color: var(--text-normal);
+  font-size: 0.875rem;
+}
+
+.chart-type-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chart-type-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.chart-type-btn:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.chart-type-btn.active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+/* 图表导出按钮 */
+.chart-export-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chart-export-btn {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.chart-export-btn:hover {
+  background-color: var(--interactive-hover);
+  border-color: var(--interactive-accent);
+}
+
+.chart-export-btn:active {
+  transform: translateY(1px);
+}
+
+.chart-select {
+  padding: 0.5rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chart-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+.chart-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.chart-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-normal);
+}
+
+.chart-checkbox-label input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.chart-container {
+  background-color: var(--background-primary);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: var(--shadow-s);
+}
+
+.text-muted {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-style: italic;
+}
+
+/* 图表响应式设计 */
+@media (max-width: 768px) {
+  .chart-view {
+    padding: 0.5rem;
+  }
+
+  .chart-controls {
+    padding: 0.75rem;
+  }
+
+  .chart-type-buttons {
+    flex-direction: column;
+  }
+
+  .chart-type-btn {
+    width: 100%;
+  }
+
+  .chart-checkbox-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* ========================= */
+/* 日历视图样式 */
+/* ========================= */
+
+.calendar-view {
+  width: 100%;
+  padding: 1rem;
+}
+
+.calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 8px;
+  background-color: var(--background-secondary);
+}
+
+.calendar-controls-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 200px;
+  flex: 1;
+}
+
+.calendar-view-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.calendar-view-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.calendar-view-btn:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.calendar-view-btn.active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+}
+
+.calendar-select {
+  padding: 0.5rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.calendar-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+}
+
+.calendar-checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.calendar-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text-normal);
+}
+
+.calendar-checkbox-label input[type="checkbox"] {
+  cursor: pointer;
+}
+
+.calendar-container {
+  background-color: var(--background-primary);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: var(--shadow-s);
+}
+
+/* FullCalendar 主题适配 */
+.calendar-container .fc {
+  font-family: var(--font-interface);
+}
+
+.calendar-container .fc-theme-standard td,
+.calendar-container .fc-theme-standard th {
+  border-color: var(--background-modifier-border);
+}
+
+.calendar-container .fc-theme-standard .fc-scrollgrid {
+  border-color: var(--background-modifier-border);
+}
+
+.calendar-container .fc .fc-button {
+  background-color: var(--interactive-normal);
+  border-color: var(--interactive-normal);
+  color: var(--text-on-accent);
+  text-transform: none;
+  font-size: 0.875rem;
+  padding: 0.4rem 0.8rem;
+}
+
+.calendar-container .fc .fc-button:hover {
+  background-color: var(--interactive-hover);
+  border-color: var(--interactive-hover);
+}
+
+.calendar-container .fc .fc-button-primary:not(:disabled).fc-button-active,
+.calendar-container .fc .fc-button-primary:not(:disabled):active {
+  background-color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+
+.calendar-container .fc .fc-col-header-cell {
+  background-color: var(--background-secondary);
+  color: var(--text-normal);
+  font-weight: 600;
+  padding: 0.5rem;
+}
+
+.calendar-container .fc .fc-daygrid-day {
+  background-color: var(--background-primary);
+}
+
+.calendar-container .fc .fc-daygrid-day-number {
+  color: var(--text-normal);
+  padding: 0.4rem;
+}
+
+.calendar-container .fc .fc-daygrid-day.fc-day-today {
+  background-color: var(--background-modifier-border);
+}
+
+.calendar-container .fc .fc-event {
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.calendar-container .fc .fc-event:hover {
+  opacity: 0.9;
+}
+
+.calendar-container .fc .fc-list {
+  border-color: var(--background-modifier-border);
+}
+
+.calendar-container .fc .fc-list-event:hover td {
+  background-color: var(--background-modifier-hover);
+}
+
+.calendar-container .fc .fc-list-day-cushion {
+  background-color: var(--background-secondary);
+}
+
+.calendar-container .fc .fc-toolbar-title {
+  color: var(--text-normal);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.calendar-container .fc .fc-timegrid-slot {
+  height: 3rem;
+}
+
+.calendar-container .fc .fc-timegrid-slot-label {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+/* 日历响应式设计 */
+@media (max-width: 768px) {
+  .calendar-view {
+    padding: 0.5rem;
+  }
+
+  .calendar-controls {
+    padding: 0.75rem;
+  }
+
+  .calendar-view-buttons {
+    flex-direction: column;
+  }
+
+  .calendar-view-btn {
+    width: 100%;
+  }
+
+  .calendar-checkbox-group {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .calendar-container {
+    padding: 0.5rem;
+  }
+
+  .calendar-container .fc .fc-toolbar {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .calendar-container .fc .fc-toolbar-title {
+    font-size: 1.2rem;
+  }
+}
+
+/* ==================== 看板视图样式 ==================== */
+
+/* 看板视图容器 */
+.kanban-view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-4);
+  padding: var(--size-4-4);
+}
+
+/* 看板占位符 */
+.kanban-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--size-4-8);
+  text-align: center;
+  color: var(--text-muted);
+  min-height: 300px;
+}
+
+.kanban-placeholder p {
+  margin: var(--size-2-2) 0;
+}
+
+/* 看板控制面板 */
+.kanban-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-4);
+  padding: var(--size-4-4);
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.kanban-controls-section {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  flex: 0 0 auto;
+}
+
+.kanban-select {
+  padding: var(--size-2-1) var(--size-2-3);
+  background: var(--background-primary);
+  color: var(--text-normal);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+  min-width: 150px;
+}
+
+.kanban-select:hover {
+  border-color: var(--interactive-accent);
+}
+
+.kanban-select:focus {
+  outline: none;
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 2px var(--interactive-accent-hover);
+}
+
+.kanban-checkbox-group {
+  display: flex;
+  gap: var(--size-4-2);
+}
+
+.kanban-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+  font-size: var(--font-ui-small);
+  cursor: pointer;
+  user-select: none;
+}
+
+.kanban-checkbox-label input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* 看板面板 */
+.kanban-board {
+  display: flex;
+  gap: var(--size-4-4);
+  overflow-x: auto;
+  padding: var(--size-2-2);
+  min-height: 500px;
+}
+
+/* 紧凑模式 */
+.kanban-view.compact .kanban-board {
+  gap: var(--size-2-3);
+}
+
+.kanban-view.compact .kanban-card {
+  padding: var(--size-2-2);
+}
+
+.kanban-view.compact .kanban-card-title {
+  font-size: var(--font-ui-small);
+}
+
+/* 看板列 */
+.kanban-column {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--background-secondary);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--background-modifier-border);
+  max-height: calc(100vh - 250px);
+}
+
+.kanban-column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--size-4-2) var(--size-4-3);
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-primary-alt);
+  border-radius: var(--radius-m) var(--radius-m) 0 0;
+}
+
+.kanban-column-title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-2);
+  flex: 1;
+}
+
+.kanban-column-title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+  color: var(--text-normal);
+}
+
+.kanban-column-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--size-2-1);
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+  border-radius: var(--radius-round);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+}
+
+.kanban-column-toggle {
+  padding: var(--size-2-1);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--font-ui-small);
+  transition: color 0.2s;
+}
+
+.kanban-column-toggle:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+  border-radius: var(--radius-s);
+}
+
+.kanban-column-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--size-4-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-3);
+  min-height: 100px;
+}
+
+.kanban-column-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100px;
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+  font-style: italic;
+  border: 2px dashed var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+/* 看板卡片 */
+.kanban-card {
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2);
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.kanban-card:hover {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.kanban-card:active {
+  transform: translateY(0);
+}
+
+.kanban-card[draggable="true"] {
+  cursor: move;
+}
+
+.kanban-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--size-2-2);
+  margin-bottom: var(--size-2-2);
+}
+
+.kanban-card-title {
+  margin: 0;
+  font-size: var(--font-ui-medium);
+  font-weight: 600;
+  color: var(--text-normal);
+  flex: 1;
+  word-break: break-word;
+}
+
+.kanban-card-priority {
+  padding: var(--size-2-1) var(--size-2-2);
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  font-weight: 600;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.kanban-card-priority.priority-high {
+  background: var(--color-red);
+  color: white;
+}
+
+.kanban-card-priority.priority-medium {
+  background: var(--color-yellow);
+  color: var(--text-normal);
+}
+
+.kanban-card-priority.priority-low {
+  background: var(--color-green);
+  color: white;
+}
+
+.kanban-card-description {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  margin-bottom: var(--size-2-3);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kanban-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2-2);
+  margin-top: var(--size-2-2);
+  padding-top: var(--size-2-2);
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.kanban-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-1);
+}
+
+.kanban-card-tag {
+  padding: var(--size-2-1) var(--size-2-2);
+  background: var(--interactive-accent);
+  color: white;
+  border-radius: var(--radius-s);
+  font-size: var(--font-ui-smaller);
+  font-weight: 500;
+}
+
+.kanban-card-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.kanban-card-assignee,
+.kanban-card-due-date {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-1);
+}
+
+.kanban-card-due-date.overdue {
+  color: var(--color-red);
+  font-weight: 600;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .kanban-controls {
+    flex-direction: column;
+  }
+
+  .kanban-controls-section {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .kanban-select {
+    width: 100%;
+  }
+
+  .kanban-board {
+    flex-direction: column;
+  }
+
+  .kanban-column {
+    flex: 1 1 auto;
+    max-height: 600px;
+  }
+}
+
+/* 滚动条样式 */
+.kanban-column-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.kanban-column-content::-webkit-scrollbar-track {
+  background: var(--background-secondary);
+}
+
+.kanban-column-content::-webkit-scrollbar-thumb {
+  background: var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.kanban-column-content::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
+
+.kanban-board::-webkit-scrollbar {
+  height: 8px;
+}
+
+.kanban-board::-webkit-scrollbar-track {
+  background: var(--background-primary);
+}
+
+.kanban-board::-webkit-scrollbar-thumb {
+  background: var(--background-modifier-border);
+  border-radius: var(--radius-s);
+}
+
+.kanban-board::-webkit-scrollbar-thumb:hover {
+  background: var(--text-faint);
+}
