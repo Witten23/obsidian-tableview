@@ -67,21 +67,7 @@ export class ColumnTypeInference {
       return ColumnType.LINK;
     }
 
-    // 检查是否是选择类型 (唯一值数量少于等于5个，且至少有3个值重复出现)
-    const uniqueValues = new Set(samples.map(v => String(v)));
-    const valueCounts = new Map<string, number>();
-    samples.forEach(v => {
-      const str = String(v);
-      valueCounts.set(str, (valueCounts.get(str) || 0) + 1);
-    });
-
-    // 只有当唯一值数量 <= 5 并且至少有一个值出现了3次或以上时，才判定为选择类型
-    const hasRepeatedValues = Array.from(valueCounts.values()).some(count => count >= 3);
-    if (uniqueValues.size <= 5 && hasRepeatedValues) {
-      // 检查是否有多选 (包含逗号)
-      const hasMultiSelect = samples.some(v => String(v).includes(','));
-      return hasMultiSelect ? ColumnType.MULTI_SELECT : ColumnType.SELECT;
-    }
+    // 不自动推断为 SELECT 类型，避免误判
 
     return ColumnType.TEXT;
   }
