@@ -10,6 +10,24 @@ export class ColumnTypeInference {
   inferTypes(tableData: TableData): void {
     tableData.columns.forEach(column => {
       const values = this.getColumnValues(tableData, column.id);
+      
+      // 如果列已经有明确的类型（不是 TEXT），则不进行类型推断
+      // 但是仍然需要提取 options（如果是 SELECT/MULTI_SELECT 类型）
+      if (column.type !== ColumnType.TEXT) {
+        console.log(`[ColumnTypeInference] Column ${column.id} already has type ${column.type}, skipping type inference`);
+        
+        // 如果是 SELECT/MULTI_SELECT 类型，仍然需要提取 options
+        if (column.type === ColumnType.SELECT || column.type === ColumnType.MULTI_SELECT) {
+          column.config = {
+            ...column.config,
+            options: this.extractOptions(values),
+            colors: this.generateColors(values)
+          };
+          console.log(`[ColumnTypeInference] Updated options for ${column.id}:`, column.config.options);
+        }
+        return;
+      }
+
       column.type = this.inferColumnType(values);
 
       // 如果是 SELECT 类型,提取选项

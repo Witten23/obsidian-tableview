@@ -5,6 +5,9 @@ import NumberEditor from './NumberEditor';
 import DateEditor from './DateEditor';
 import SelectEditor from './SelectEditor';
 import CheckboxEditor from './CheckboxEditor';
+import TagCell from './TagCell';
+import StatusCell from './StatusCell';
+import TagEditor from './TagEditor';
 
 interface EditableCellProps {
   value: CellValue;
@@ -36,13 +39,16 @@ const EditableCell: React.FC<EditableCellProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const cellRef = useRef<HTMLDivElement>(null);
 
-  // 当外部 value 变化时,更新 editValue
+  // 当外部 value 变化时,更新 editValue (仅在非编辑状态下)
   useEffect(() => {
-    setEditValue(value);
-  }, [value]);
+    if (!isEditing) {
+      setEditValue(value);
+    }
+  }, [value, isEditing]);
 
   // 处理单击进入编辑模式
   const handleClick = () => {
+    console.log('[EditableCell] handleClick', { editable, columnType, rowId, columnId });
     if (!editable) return;
     setIsEditing(true);
   };
@@ -79,9 +85,13 @@ const EditableCell: React.FC<EditableCellProps> = ({
     setEditValue(newValue);
   };
 
-  // 点击外部时保存
+  // 点击外部时保存 - 仅对非 SELECT/TAG/MULTI_SELECT 类型生效
   useEffect(() => {
     if (!isEditing) return;
+    // SELECT、TAG、MULTI_SELECT 类型的编辑器自己处理保存逻辑
+    if (columnType === ColumnType.SELECT || columnType === ColumnType.TAG || columnType === ColumnType.MULTI_SELECT) {
+      return;
+    }
 
     const handleClickOutside = (event: MouseEvent) => {
       if (cellRef.current && !cellRef.current.contains(event.target as Node)) {
@@ -93,7 +103,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isEditing, editValue]);
+  }, [isEditing, editValue, columnType]);
 
   // 渲染编辑器
   const renderEditor = () => {
@@ -120,11 +130,31 @@ const EditableCell: React.FC<EditableCellProps> = ({
         return <CheckboxEditor {...commonProps} />;
 
       case ColumnType.SELECT:
-        return <SelectEditor {...commonProps} options={options} multiple={false} />;
+        return <TagEditor
+          value={editValue}
+          options={options}
+          multiple={false}
+          onSave={async (newValue) => {
+            setEditValue(newValue);
+            await onSave(rowId, columnId, newValue);
+            setIsEditing(false);
+          }}
+          onCancel={handleCancel}
+        />;
 
       case ColumnType.MULTI_SELECT:
       case ColumnType.TAG:
-        return <SelectEditor {...commonProps} options={options} multiple={true} />;
+        return <TagEditor
+          value={editValue}
+          options={options}
+          multiple={true}
+          onSave={async (newValue) => {
+            setEditValue(newValue);
+            await onSave(rowId, columnId, newValue);
+            setIsEditing(false);
+          }}
+          onCancel={handleCancel}
+        />;
 
       default:
         return <TextEditor {...commonProps} />;
@@ -133,6 +163,17 @@ const EditableCell: React.FC<EditableCellProps> = ({
 
   // 显示模式
   if (!isEditing) {
+    const renderDisplayValue = () => {
+      // 单选、多选、标签都使用TagCell显示
+      if (columnType === ColumnType.SELECT || columnType === ColumnType.TAG || columnType === ColumnType.MULTI_SELECT) {
+        return <TagCell value={value} />;
+      }
+      if (columnType === ColumnType.NUMBER) {
+        return <div className="number-cell">{formatValue(value)}</div>;
+      }
+      return formatValue(value);
+    };
+
     return (
       <div
         ref={cellRef}
@@ -140,12 +181,13 @@ const EditableCell: React.FC<EditableCellProps> = ({
         onClick={handleClick}
         title={editable ? '单击编辑' : '只读'}
       >
-        {formatValue(value)}
+        {renderDisplayValue()}
       </div>
     );
   }
 
   // 编辑模式
+  console.log('[EditableCell] render editing mode', { columnType, rowId, columnId, editValue, options });
   return (
     <div ref={cellRef} className="editable-cell editing">
       {isSaving ? (

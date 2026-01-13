@@ -87,6 +87,7 @@ export function createTableColumns(
         columnType: column.type,
         columnConfig: column.config,
         editable: column.editable !== false,
+        type: column.type,
       }
     };
 

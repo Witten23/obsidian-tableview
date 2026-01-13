@@ -45,14 +45,43 @@ export class MarkdownTableParser {
   private parseHeader(headerLine: string): Column[] {
     const cells = this.parseLine(headerLine);
 
-    return cells.map((name, index) => ({
-      id: `col_${index}`,
-      name: name.trim(),
-      type: ColumnType.TEXT, // 初始类型,后续会推断
-      sortable: true,
-      filterable: true,
-      editable: true
-    }));
+    return cells.map((name, index) => {
+      const cleanName = name.trim();
+      
+      let type = ColumnType.TEXT;
+      
+      const typeMatch = cleanName.match(/\[([a-zA-Z_]+)\]$/);
+      if (typeMatch) {
+        const typeName = typeMatch[1];
+        const displayName = cleanName.replace(/\[[a-zA-Z_]+\]$/, '').trim();
+        
+        if (typeName === 'select') type = ColumnType.SELECT;
+        else if (typeName === 'multiSelect') type = ColumnType.MULTI_SELECT;
+        else if (typeName === 'tag') type = ColumnType.TAG;
+        else if (typeName === 'number') type = ColumnType.NUMBER;
+        else if (typeName === 'date') type = ColumnType.DATE;
+        else if (typeName === 'checkbox') type = ColumnType.CHECKBOX;
+        else if (typeName === 'link') type = ColumnType.LINK;
+        
+        return {
+          id: `col_${index}`,
+          name: displayName,
+          type,
+          sortable: true,
+          filterable: true,
+          editable: true
+        };
+      }
+      
+      return {
+        id: `col_${index}`,
+        name: cleanName,
+        type: ColumnType.TEXT,
+        sortable: true,
+        filterable: true,
+        editable: true
+      };
+    });
   }
 
   /**
@@ -139,8 +168,11 @@ export class MarkdownTableParser {
     const { columns, rows } = tableData;
     const lines: string[] = [];
 
-    // 构建表头
-    const headerCells = columns.map(col => col.name);
+    // 构建表头 - 包含列类型信息
+    const headerCells = columns.map(col => {
+      const typeInfo = col.type !== ColumnType.TEXT ? ` [${col.type}]` : '';
+      return col.name + typeInfo;
+    });
     lines.push('| ' + headerCells.join(' | ') + ' |');
 
     // 构建分隔符

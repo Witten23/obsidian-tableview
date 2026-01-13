@@ -14,6 +14,22 @@ import { TableData } from '../../types/table';
 import { TableViewSettings } from '../../settings/defaultSettings';
 import { createTableColumns } from '../../utils/columnAdapter';
 import AggregationFooter from '../../components/AggregationFooter';
+import { ColumnType } from '../../types/table';
+import ColumnMenu from '../../components/ColumnMenu';
+
+const getColumnIcon = (type: ColumnType): string => {
+  switch (type) {
+    case ColumnType.CHECKBOX: return '⊙';
+    case ColumnType.NUMBER: return '#';
+    case ColumnType.TEXT: return '≡';
+    case ColumnType.DATE: return '📅';
+    case ColumnType.SELECT: return 'Aa';
+    case ColumnType.TAG: return '🏷';
+    case ColumnType.MULTI_SELECT: return 'Aa';
+    case ColumnType.LINK: return '🔗';
+    default: return '≡';
+  }
+};
 
 interface TableViewProps {
   tableData: TableData;
@@ -45,6 +61,15 @@ const TableView: React.FC<TableViewProps> = ({
   const [draggedRowId, setDraggedRowId] = useState<string | null>(null);
   const [dragOverRowId, setDragOverRowId] = useState<string | null>(null);
 
+  // 使用 ref 保存最新的 tableData 和 onSave，避免 handleCellSave 频繁变化
+  const tableDataRef = React.useRef(tableData);
+  const onSaveRef = React.useRef(onSave);
+
+  React.useEffect(() => {
+    tableDataRef.current = tableData;
+    onSaveRef.current = onSave;
+  }, [tableData, onSave]);
+
   // 应用外部筛选
   React.useEffect(() => {
     const filters = Object.entries(columnFilters)
@@ -64,10 +89,14 @@ const TableView: React.FC<TableViewProps> = ({
     }
   }, [visibleColumns, tableData.columns]);
 
-  // 处理单元格保存
-  const handleCellSave = async (rowId: string, columnId: string, value: any) => {
+  // 处理单元格保存 - 使用稳定的引用
+  const handleCellSave = React.useCallback(async (rowId: string, columnId: string, value: any) => {
+    console.log('[TableView] handleCellSave called', { rowId, columnId, value });
+
+    const currentTableData = tableDataRef.current;
+
     // 更新本地数据
-    const updatedRows = tableData.rows.map(row => {
+    const updatedRows = currentTableData.rows.map(row => {
       if (row.id === rowId) {
         return {
           ...row,
@@ -80,12 +109,83 @@ const TableView: React.FC<TableViewProps> = ({
       return row;
     });
 
+    // 如果是 SELECT/MULTI_SELECT/TAG 类型，需要更新列的 options
+    const updatedColumns = currentTableData.columns.map(col => {
+      if (col.id !== columnId) return col;
+
+      if (col.type === ColumnType.SELECT || col.type === ColumnType.MULTI_SELECT || col.type === ColumnType.TAG) {
+        const currentOptions = col.config?.options || [];
+        const newTags: string[] = [];
+
+        if (Array.isArray(value)) {
+          newTags.push(...value.map(v => String(v)));
+        } else if (value) {
+          newTags.push(String(value));
+        }
+
+        // 合并新标签到 options
+        const updatedOptions = [...new Set([...currentOptions, ...newTags])].filter(v => v.trim() !== '');
+
+        console.log('[TableView] updating column options', { columnId, currentOptions, newTags, updatedOptions });
+
+        return {
+          ...col,
+          config: {
+            ...col.config,
+            options: updatedOptions,
+          },
+        };
+      }
+
+      return col;
+    });
+
     const updatedTableData = {
-      ...tableData,
+      ...currentTableData,
       rows: updatedRows,
+      columns: updatedColumns,
     };
 
+    console.log('[TableView] calling onSave', { updatedTableData });
+
     // 调用父组件的保存方法
+    await onSaveRef.current(updatedTableData);
+  }, []); // 空依赖数组，引用永远稳定
+
+  // 处理列类型修改
+  const handleColumnTypeChange = async (columnId: string, newType: ColumnType) => {
+    const updatedColumns = tableData.columns.map(col => {
+      if (col.id !== columnId) return col;
+
+      // 如果切换到需要选项的类型，从现有数据中提取唯一值作为选项
+      let config = col.config || {};
+      if (newType === ColumnType.SELECT || newType === ColumnType.MULTI_SELECT || newType === ColumnType.TAG) {
+        const uniqueValues = new Set<string>();
+        tableData.rows.forEach(row => {
+          const value = row.cells[columnId];
+          if (value) {
+            if (Array.isArray(value)) {
+              value.forEach(v => uniqueValues.add(String(v)));
+            } else {
+              uniqueValues.add(String(value));
+            }
+          }
+        });
+
+        config = {
+          ...config,
+          options: Array.from(uniqueValues).filter(v => v.trim() !== ''),
+        };
+      }
+
+      return { ...col, type: newType, config };
+    });
+
+    const updatedTableData = {
+      ...tableData,
+      columns: updatedColumns,
+    };
+
     await onSave(updatedTableData);
   };
 
@@ -96,7 +196,7 @@ const TableView: React.FC<TableViewProps> = ({
       settings.enableEditing !== false,
       handleCellSave
     ),
-    [tableData.columns, settings.enableEditing]
+    [tableData.columns, settings.enableEditing, handleCellSave]
   );
 
   // 创建表格实例
@@ -217,7 +317,11 @@ const TableView: React.FC<TableViewProps> = ({
                     <div
                       className="header-content"
                       onClick={header.column.getToggleSortingHandler()}
+                      style={{ display: 'flex', alignItems: 'center' }}
                     >
+                      <span className="column-icon" style={{ opacity: 0.6, marginRight: '6px' }}>
+                        {getColumnIcon((header.column.columnDef.meta as any)?.type as ColumnType)}
+                      </span>
                       {flexRender(
                         header.column.columnDef.header,
                         header.getContext()
@@ -227,6 +331,11 @@ const TableView: React.FC<TableViewProps> = ({
                           {header.column.getIsSorted() === 'asc' ? ' ↑' : ' ↓'}
                         </span>
                       )}
+                      <ColumnMenu
+                        columnId={header.column.id}
+                        currentType={(header.column.columnDef.meta as any)?.type as ColumnType}
+                        onTypeChange={handleColumnTypeChange}
+                      />
                     </div>
                     {/* 列调整大小手柄 */}
                     {header.column.getCanResize() && (

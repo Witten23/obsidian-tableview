@@ -159,20 +159,24 @@
   padding: 0.5rem 0.75rem;
   text-align: left;
   font-weight: 500;
-  font-size: inherit;
-  color: var(--text-muted);
+  font-size: 0.75rem;
+  color: rgba(0, 0, 0, 0.4);
   background-color: transparent;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
   border-left: none;
-  border-right: none;
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
+.tableview-table th:hover {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
 .tableview-table td {
   padding: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   border-left: none;
   border-right: none;
   color: var(--text-normal);
@@ -181,16 +185,16 @@
 }
 
 .tableview-table tr:hover td {
-  background-color: rgba(0, 0, 0, 0.02);
+  background-color: rgba(0, 0, 0, 0.04);
 }
 
 .row-number-header,
 .row-number {
-  width: 50px;
+  width: 40px;
   text-align: center;
   padding: 0 0.5rem;
-  color: var(--text-faint);
-  font-size: inherit;
+  color: rgba(0, 0, 0, 0.3);
+  font-size: 0.7rem;
   font-weight: 400;
   position: relative;
   vertical-align: middle;
@@ -744,7 +748,7 @@
   padding: 0;
   position: relative;
   vertical-align: middle;
-  box-shadow: inset 0 0 0 2px #3b82f6;
+  box-shadow: inset 0 0 0 2px #2E7CF6;
   background-color: var(--background-primary);
 }
 
@@ -1589,4 +1593,246 @@
 
 .kanban-board::-webkit-scrollbar-thumb:hover {
   background: var(--text-faint);
+}
+
+/* 标签单元格样式 */
+.tag-cell-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.tag-cell {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* 状态单元格样式 */
+.status-cell {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.04);
+  font-size: 0.75rem;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-not-started {
+  color: #6B7280;
+}
+
+.status-in-progress {
+  color: #3B82F6;
+}
+
+.status-completed {
+  color: #10B981;
+}
+
+.status-default {
+  color: #6B7280;
+}
+
+/* 数字单元格右对齐 */
+.number-cell {
+  text-align: right;
+  width: 100%;
+  display: block;
+}
+
+/* 标签编辑器样式 */
+.tag-editor {
+  width: 100%;
+  min-height: 36px;
+  position: relative;
+}
+
+.tag-editor-selected {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+}
+
+.tag-with-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.6;
+}
+
+.tag-remove:hover {
+  opacity: 1;
+}
+
+.tag-editor-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 2px;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.tag-option {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.tag-option:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.tag-option.selected {
+  font-weight: 500;
+}
+
+/* 列设置菜单样式 */
+.column-menu-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 1rem;
+  color: rgba(0, 0, 0, 0.4);
+  margin-left: auto;
+}
+
+.tableview-table th:hover .column-menu-button {
+  opacity: 1;
+}
+
+.column-menu-button:hover {
+  opacity: 1 !important;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.column-menu-dropdown {
+  position: fixed;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  z-index: 10000;
+  padding: 8px 0;
+}
+
+.column-menu-section {
+  padding: 4px 0;
+}
+
+.column-menu-section-title {
+  padding: 4px 12px;
+  font-size: 0.7rem;
+  color: rgba(0, 0, 0, 0.4);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.column-menu-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  gap: 8px;
+}
+
+.column-menu-item:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.column-menu-item.active {
+  font-weight: 500;
+  color: #2E7CF6;
+}
+
+.column-menu-icon {
+  width: 20px;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.column-menu-label {
+  flex: 1;
+}
+
+.column-menu-check {
+  color: #2E7CF6;
+  font-weight: bold;
+}
+
+/* 标签编辑器 - 新增标签输入框 */
+.tag-editor-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  margin-bottom: 4px;
+}
+
+.tag-input {
+  flex: 1;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.tag-input:focus {
+  border-color: #2E7CF6;
+}
+
+.tag-add-button {
+  background: #2E7CF6;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tag-add-button:hover {
+  background: #1E6CF6;
 }
