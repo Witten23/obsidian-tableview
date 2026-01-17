@@ -69,6 +69,7 @@ export function createTableColumns(
             columnId: column.id,
             rowId,
             editable,
+            columnWidth: column.width,
             options: column.config?.options || [],
             onSave: onCellSave,
             formatValue: (val: CellValue) => formatCellValue(val, column.type),

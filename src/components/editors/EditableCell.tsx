@@ -16,6 +16,7 @@ interface EditableCellProps {
   rowId: string;
   editable?: boolean;
   options?: string[]; // 用于 SELECT 和 MULTI_SELECT 类型
+  columnWidth?: number; // 列宽度
   onSave: (rowId: string, columnId: string, value: CellValue) => Promise<void>;
   formatValue: (value: CellValue) => string;
 }
@@ -31,6 +32,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
   rowId,
   editable = true,
   options = [],
+  columnWidth,
   onSave,
   formatValue,
 }) => {
@@ -133,6 +135,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
         return <TagEditor
           value={editValue}
           options={options}
+          columnWidth={columnWidth}
           multiple={false}
           onSave={async (newValue) => {
             setEditValue(newValue);
@@ -147,6 +150,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
         return <TagEditor
           value={editValue}
           options={options}
+          columnWidth={columnWidth}
           multiple={true}
           onSave={async (newValue) => {
             setEditValue(newValue);

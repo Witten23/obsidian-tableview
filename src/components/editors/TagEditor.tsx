@@ -7,6 +7,7 @@ interface TagEditorProps {
   value: CellValue;
   options: string[];
   multiple: boolean;
+  columnWidth?: number;
   onSave: (value: CellValue) => void;
   onCancel: () => void;
 }
@@ -15,10 +16,11 @@ const TagEditor: React.FC<TagEditorProps> = ({
   value,
   options,
   multiple,
+  columnWidth,
   onSave,
   onCancel
 }) => {
-  console.log('[TagEditor] mounted', { value, options, multiple });
+  console.log('[TagEditor] mounted', { value, options, multiple, columnWidth });
 
   const [selectedTags, setSelectedTags] = useState<string[]>(() => {
     if (Array.isArray(value)) return value;
@@ -43,13 +45,14 @@ const TagEditor: React.FC<TagEditorProps> = ({
   useEffect(() => {
     if (editorRef.current && isOpen) {
       const rect = editorRef.current.getBoundingClientRect();
+      const width = columnWidth || rect.width;
       setDropdownPosition({
         top: rect.bottom + 2,
         left: rect.left,
-        width: rect.width
+        width: width
       });
     }
-  }, [isOpen]);
+  }, [isOpen, columnWidth]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -1689,10 +1689,7 @@
 }
 
 .tag-editor-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  position: fixed;
   margin-top: 2px;
   background: white;
   border: 1px solid rgba(0, 0, 0, 0.1);
@@ -1708,6 +1705,15 @@
   align-items: center;
   padding: 6px 12px;
   cursor: pointer;
+  overflow: hidden;
+}
+
+.tag-option > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .tag-option:hover {
@@ -1812,6 +1818,7 @@
   padding: 4px 8px;
   font-size: 0.75rem;
   outline: none;
+  min-width: 0;
 }
 
 .tag-input:focus {
