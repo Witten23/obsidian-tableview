@@ -104,7 +104,7 @@ export class MarkdownTableParser {
 
         columns.forEach((col, colIndex) => {
           const value = cells[colIndex]?.trim() || '';
-          cellData[col.id] = this.parseCellValue(value);
+          cellData[col.id] = this.parseCellValue(value, col.type);
         });
 
         return {
@@ -133,8 +133,16 @@ export class MarkdownTableParser {
   /**
    * 解析单元格值
    */
-  private parseCellValue(value: string): any {
+  private parseCellValue(value: string, columnType?: ColumnType): any {
     if (!value) return null;
+
+    // 多选和标签类型：拆分空格分隔的值为数组
+    if (columnType === ColumnType.MULTI_SELECT || columnType === ColumnType.TAG) {
+      if (value.includes(' ')) {
+        return value.split(/\s+/).filter(v => v);
+      }
+      return [value]; // 单个值也返回数组
+    }
 
     // 检查是否是数字
     const num = Number(value);
@@ -197,7 +205,7 @@ export class MarkdownTableParser {
   private formatCellValue(value: any): string {
     if (value === null || value === undefined) return '';
     if (value instanceof Date) return value.toISOString().split('T')[0];
-    if (Array.isArray(value)) return value.join(', ');
+    if (Array.isArray(value)) return value.join(' ');
     return String(value);
   }
 }

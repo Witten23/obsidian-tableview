@@ -25,7 +25,7 @@ export function formatCellValue(value: CellValue, type: ColumnType): string {
     case ColumnType.TAG:
     case ColumnType.MULTI_SELECT:
       if (Array.isArray(value)) {
-        return value.join(', ');
+        return value.join(' ');
       }
       return String(value);
 

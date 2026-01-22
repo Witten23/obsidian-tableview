@@ -125,9 +125,9 @@ export class ColumnTypeInference {
 
     values.forEach(value => {
       const str = String(value);
-      // 处理多选 (逗号分隔)
-      if (str.includes(',')) {
-        str.split(',').forEach(part => {
+      // 处理多选 (逗号或空格分隔)
+      if (str.includes(',') || str.includes(' ')) {
+        str.split(/[,\s]+/).forEach(part => {
           const trimmed = part.trim();
           if (trimmed) options.add(trimmed);
         });

@@ -112,7 +112,11 @@ export class KanbanService {
     if (config.tagsColumn) {
       const tagsValue = row.cells[config.tagsColumn];
       if (tagsValue) {
-        card.tags = String(tagsValue).split(',').map(t => t.trim());
+        if (Array.isArray(tagsValue)) {
+          card.tags = tagsValue;
+        } else {
+          card.tags = String(tagsValue).split(/[,\s]+/).map(t => t.trim()).filter(t => t);
+        }
       }
     }
 
