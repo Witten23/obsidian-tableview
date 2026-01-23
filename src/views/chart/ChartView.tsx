@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
 import ReactECharts from 'echarts-for-react';
 import { EChartsOption } from 'echarts';
 import { TableData, ColumnType, AggregationType } from '../../types/table';
@@ -7,20 +7,37 @@ import { ChartType, ChartConfig } from '../../types/chart';
 import { ChartService } from '../../services/ChartService';
 import { t } from '../../i18n/translations';
 
+export interface ChartViewHandle {
+  getEchartsInstance: () => any;
+}
+
 interface ChartViewProps {
   tableData: TableData;
   settings: TableViewSettings;
+  chartType: ChartType;
+  onChartTypeChange: (type: ChartType) => void;
 }
 
 /**
  * 图表视图组件
  */
-const ChartView: React.FC<ChartViewProps> = ({
+const ChartView = forwardRef<ChartViewHandle, ChartViewProps>(({
   tableData,
-  settings
-}) => {
+  settings,
+  chartType,
+  onChartTypeChange
+}, ref) => {
   const lang = settings.language;
   const chartRef = useRef<ReactECharts>(null);
+
+  useImperativeHandle(ref, () => ({
+    getEchartsInstance: () => {
+      if (chartRef.current) {
+        return chartRef.current.getEchartsInstance();
+      }
+      return null;
+    }
+  }));
 
   // 获取数字列和日期列
   const numericColumns = useMemo(() =>
@@ -35,11 +52,6 @@ const ChartView: React.FC<ChartViewProps> = ({
       col.type === ColumnType.SELECT
     ),
     [tableData.columns]
-  );
-
-  // 图表配置状态
-  const [chartType, setChartType] = useState<ChartType>(
-    (settings.defaultChartType as ChartType) || 'bar'
   );
 
   const [chartConfig, setChartConfig] = useState<ChartConfig>(() => ({
@@ -75,11 +87,6 @@ const ChartView: React.FC<ChartViewProps> = ({
       return null;
     }
   }, [tableData, chartType, chartConfig]);
-
-  // 处理图表类型切换
-  const handleChartTypeChange = (type: ChartType) => {
-    setChartType(type);
-  };
 
   // 处理 X 轴列变化
   const handleXAxisChange = (columnId: string) => {
@@ -119,40 +126,7 @@ const ChartView: React.FC<ChartViewProps> = ({
     }));
   };
 
-  // 处理图表导出为 PNG
-  const handleExportPNG = () => {
-    if (!chartRef.current) return;
 
-    const echartsInstance = chartRef.current.getEchartsInstance();
-    const url = echartsInstance.getDataURL({
-      type: 'png',
-      pixelRatio: 2,
-      backgroundColor: '#fff',
-    });
-
-    // 创建下载链接
-    const link = document.createElement('a');
-    link.download = `chart-${Date.now()}.png`;
-    link.href = url;
-    link.click();
-  };
-
-  // 处理图表导出为 SVG
-  const handleExportSVG = () => {
-    if (!chartRef.current) return;
-
-    const echartsInstance = chartRef.current.getEchartsInstance();
-    const url = echartsInstance.getDataURL({
-      type: 'svg',
-      backgroundColor: '#fff',
-    });
-
-    // 创建下载链接
-    const link = document.createElement('a');
-    link.download = `chart-${Date.now()}.svg`;
-    link.href = url;
-    link.click();
-  };
 
   // 处理数据标签显示切换
   const handleToggleDataLabels = () => {
@@ -192,41 +166,6 @@ const ChartView: React.FC<ChartViewProps> = ({
     <div className="chart-view">
       {/* 图表配置面板 */}
       <div className="chart-controls">
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.chartType')}:</label>
-          <div className="chart-type-buttons">
-            {(['bar', 'line', 'pie', 'doughnut', 'area', 'scatter'] as ChartType[]).map(type => (
-              <button
-                key={type}
-                className={`chart-type-btn ${chartType === type ? 'active' : ''}`}
-                onClick={() => handleChartTypeChange(type)}
-              >
-                {t(lang, `chart.${type}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.export')}:</label>
-          <div className="chart-export-buttons">
-            <button
-              className="chart-export-btn"
-              onClick={handleExportPNG}
-              title="Export as PNG"
-            >
-              PNG
-            </button>
-            <button
-              className="chart-export-btn"
-              onClick={handleExportSVG}
-              title="Export as SVG"
-            >
-              SVG
-            </button>
-          </div>
-        </div>
-
         <div className="chart-controls-section">
           <label className="control-label">{t(lang, 'chart.xAxis')}:</label>
           <select
@@ -341,6 +280,8 @@ const ChartView: React.FC<ChartViewProps> = ({
       </div>
     </div>
   );
-};
+});
+
+ChartView.displayName = 'ChartView';
 
 export default ChartView;

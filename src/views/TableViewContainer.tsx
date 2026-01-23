@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import TableView from './table/TableView';
-import ChartView from './chart/ChartView';
+import ChartView, { ChartViewHandle } from './chart/ChartView';
 import CalendarView from './calendar/CalendarView';
 import KanbanView from './kanban/KanbanView';
 import ViewSwitcher from '../components/ViewSwitcher';
@@ -8,6 +8,7 @@ import Toolbar from '../components/Toolbar';
 import { TableData } from '../types/table';
 import { ViewType } from '../types/view';
 import { DataService } from '../services/DataService';
+import { ChartType } from '../types/chart';
 import TableViewPlugin from '../main';
 
 interface TableViewContainerProps {
@@ -32,6 +33,10 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
   const [visibleColumns, setVisibleColumns] = useState<string[]>([]);
+  const [chartType, setChartType] = useState<ChartType>(
+    (config.chartType as ChartType) || 'bar'
+  );
+  const chartRef = useRef<ChartViewHandle>(null);
 
   // 加载数据
   useEffect(() => {
@@ -135,6 +140,11 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
     );
   };
 
+  // 处理图表类型变化
+  const handleChartTypeChange = (type: ChartType) => {
+    setChartType(type);
+  };
+
   // 加载中状态
   if (isLoading) {
     return (
@@ -182,8 +192,11 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
       case ViewType.CHART:
         return (
           <ChartView
+            ref={chartRef}
             tableData={tableData}
             settings={plugin.settings}
+            chartType={chartType}
+            onChartTypeChange={handleChartTypeChange}
           />
         );
       case ViewType.CALENDAR:
@@ -221,6 +234,9 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
           onToggleColumnVisibility={handleToggleColumnVisibility}
           onToggleAllColumnsVisibility={handleToggleAllColumnsVisibility}
           visibleColumns={visibleColumns}
+          chartType={chartType}
+          onChartTypeChange={handleChartTypeChange}
+          chartRef={chartRef}
         />
       </div>
       <div className="tableview-content">
