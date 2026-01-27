@@ -103,14 +103,13 @@ export class DataService {
     const tableRegex = /(^\|.+\|\s*\n)+/gm;
     const newContent = content.replace(tableRegex, newTableMarkdown + '\n');
 
+    // 先更新缓存（用新内容作为 key），确保重建时能命中缓存
+    if (this.enableCache) {
+      tableDataCache.set(tableData.metadata.sourceFile, tableData, newTableMarkdown);
+    }
+
     await this.app.vault.modify(file, newContent);
     tableData.metadata.updatedAt = new Date();
-
-    // 清除缓存
-    if (this.enableCache) {
-      tableDataCache.delete(tableData.metadata.sourceFile);
-      console.log('Cleared cache for:', tableData.metadata.sourceFile);
-    }
   }
 
   /**

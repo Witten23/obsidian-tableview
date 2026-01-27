@@ -1,6 +1,6 @@
 import { EChartsOption } from 'echarts';
 import { TableData, Row, Column, ColumnType, CellValue, AggregationType } from '../types/table';
-import { ChartType, ChartConfig } from '../types/chart';
+import { ChartType, ChartConfig, YAxisColumnConfig } from '../types/chart';
 
 /**
  * 图表数据点
@@ -63,7 +63,7 @@ export class ChartService {
     tableData: TableData,
     config: ChartConfig
   ): ChartDataset {
-    const { xAxisColumn, yAxisColumns, aggregation = AggregationType.SUM, xAxisSort = 'none' } = config;
+    const { xAxisColumn, yAxisColumns, xAxisSort = 'none', ignoreZero = false } = config;
 
     // 获取 X 轴列
     const xColumn = tableData.columns.find(col => col.id === xAxisColumn);
@@ -71,12 +71,15 @@ export class ChartService {
       throw new Error('X axis column not found');
     }
 
-    // 获取 Y 轴列
-    const yColumns = yAxisColumns
-      .map(id => tableData.columns.find(col => col.id === id))
-      .filter((col): col is Column => col !== undefined);
+    // 获取 Y 轴列及其聚合方式
+    const yConfigs = yAxisColumns
+      .map(yc => ({
+        column: tableData.columns.find(col => col.id === yc.columnId),
+        aggregation: yc.aggregation,
+      }))
+      .filter((item): item is { column: Column; aggregation: AggregationType } => item.column !== undefined);
 
-    if (yColumns.length === 0) {
+    if (yConfigs.length === 0) {
       throw new Error('No Y axis columns found');
     }
 
@@ -90,28 +93,56 @@ export class ChartService {
       groupedData.get(xValue)!.push(row);
     });
 
-    // 提取标签并排序
+    // 提取标签
     let labels = Array.from(groupedData.keys());
+
+    // 字母排序
     if (xAxisSort === 'asc') {
       labels.sort((a, b) => a.localeCompare(b));
     } else if (xAxisSort === 'desc') {
       labels.sort((a, b) => b.localeCompare(a));
     }
 
-    // 提取系列数据 - 对每个分组应用聚合
-    const series = yColumns.map(yColumn => {
+    // 提取系列数据 - 每个 Y 轴使用独立聚合
+    const series = yConfigs.map(({ column, aggregation }) => {
       const data = labels.map(label => {
         const rows = groupedData.get(label) || [];
-        const values = rows.map(row => this.toNumber(row.cells[yColumn.id]));
+        const values = rows.map(row => this.toNumber(row.cells[column.id]));
         return this.aggregate(values, aggregation);
       });
 
       return {
-        name: yColumn.name,
+        name: column.name,
         data,
-        type: 'bar', // 默认类型,会被具体图表类型覆盖
+        type: 'bar',
       };
     });
+
+    // 基于Y轴值排序
+    if ((xAxisSort === 'value_asc' || xAxisSort === 'value_desc') && series.length > 0) {
+      const firstSeriesData = series[0].data;
+      const indices = labels.map((_, i) => i);
+      indices.sort((a, b) => xAxisSort === 'value_asc'
+        ? firstSeriesData[a] - firstSeriesData[b]
+        : firstSeriesData[b] - firstSeriesData[a]
+      );
+      labels = indices.map(i => labels[i]);
+      series.forEach(s => {
+        const sortedData = indices.map(i => s.data[i]);
+        s.data = sortedData;
+      });
+    }
+
+    // 忽略零值：过滤掉所有系列值都为 0 的标签
+    if (ignoreZero) {
+      const filteredIndices = labels.map((_, i) =>
+        series.some(s => s.data[i] !== 0)
+      );
+      labels = labels.filter((_, i) => filteredIndices[i]);
+      series.forEach(s => {
+        s.data = s.data.filter((_, i) => filteredIndices[i]);
+      });
+    }
 
     return { labels, series };
   }
@@ -159,7 +190,8 @@ export class ChartService {
   ): EChartsOption {
     return {
       title: {
-        text: config.title || 'Bar Chart',
+        text: config.title || '',
+        show: !!config.title,
         left: 'center',
       },
       tooltip: {
@@ -213,7 +245,8 @@ export class ChartService {
   ): EChartsOption {
     return {
       title: {
-        text: config.title || 'Line Chart',
+        text: config.title || '',
+        show: !!config.title,
         left: 'center',
       },
       tooltip: {
@@ -269,7 +302,8 @@ export class ChartService {
 
     return {
       title: {
-        text: config.title || 'Pie Chart',
+        text: config.title || '',
+        show: !!config.title,
         left: 'center',
       },
       tooltip: {
@@ -324,7 +358,8 @@ export class ChartService {
     }
 
     if (pieOption.title && typeof pieOption.title === 'object' && !Array.isArray(pieOption.title)) {
-      pieOption.title.text = config.title || 'Doughnut Chart';
+      pieOption.title.text = config.title || '';
+      pieOption.title.show = !!config.title;
     }
 
     return pieOption;
@@ -348,7 +383,8 @@ export class ChartService {
     }
 
     if (lineOption.title && typeof lineOption.title === 'object' && !Array.isArray(lineOption.title)) {
-      lineOption.title.text = config.title || 'Area Chart';
+      lineOption.title.text = config.title || '';
+      lineOption.title.show = !!config.title;
     }
 
     return lineOption;
@@ -363,7 +399,8 @@ export class ChartService {
   ): EChartsOption {
     return {
       title: {
-        text: config.title || 'Scatter Chart',
+        text: config.title || '',
+        show: !!config.title,
         left: 'center',
       },
       tooltip: {

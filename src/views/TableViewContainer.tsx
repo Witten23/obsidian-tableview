@@ -1,14 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import TableView from './table/TableView';
 import ChartView, { ChartViewHandle } from './chart/ChartView';
 import CalendarView from './calendar/CalendarView';
 import KanbanView from './kanban/KanbanView';
 import ViewSwitcher from '../components/ViewSwitcher';
 import Toolbar from '../components/Toolbar';
-import { TableData } from '../types/table';
+import { TableData, ColumnType, AggregationType } from '../types/table';
 import { ViewType } from '../types/view';
 import { DataService } from '../services/DataService';
-import { ChartType } from '../types/chart';
+import { tableDataCache } from '../services/CacheService';
+import { ChartType, ChartConfig } from '../types/chart';
 import TableViewPlugin from '../main';
 
 interface TableViewContainerProps {
@@ -25,17 +26,20 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
   plugin,
   sourcePath
 }) => {
-  const [tableData, setTableData] = useState<TableData | null>(null);
+  // 同步从缓存初始化，避免保存后代码块重建时闪烁
+  const cachedData = tableDataCache.get(config.source || sourcePath, config.tableContent);
+  const [tableData, setTableData] = useState<TableData | null>(cachedData);
   const [currentView, setCurrentView] = useState<ViewType>(
     config.view || ViewType.TABLE
   );
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!cachedData);
   const [error, setError] = useState<string | null>(null);
   const [columnFilters, setColumnFilters] = useState<Record<string, string>>({});
   const [visibleColumns, setVisibleColumns] = useState<string[]>([]);
   const [chartType, setChartType] = useState<ChartType>(
     (config.chartType as ChartType) || 'bar'
   );
+  const [chartConfig, setChartConfig] = useState<ChartConfig | null>(null);
   const chartRef = useRef<ChartViewHandle>(null);
 
   // 加载数据
@@ -43,12 +47,36 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
     loadData();
   }, [config.source, config.tableContent, sourcePath]);
 
-  // 初始化可见列
+  // 初始化可见列 - 仅在列结构变化时更新，避免编辑单元格时触发级联渲染
+  const columnIds = useMemo(
+    () => tableData?.columns.map(col => col.id).join(',') ?? '',
+    [tableData?.columns]
+  );
   useEffect(() => {
     if (tableData) {
       setVisibleColumns(tableData.columns.map(col => col.id));
     }
-  }, [tableData]);
+  }, [columnIds]);
+
+  // 初始化图表配置
+  useEffect(() => {
+    if (tableData && !chartConfig) {
+      const numericColumns = tableData.columns.filter(col => col.type === ColumnType.NUMBER);
+      const categoricalColumns = tableData.columns.filter(col =>
+        col.type === ColumnType.TEXT || col.type === ColumnType.DATE || col.type === ColumnType.SELECT
+      );
+      setChartConfig({
+        xAxisColumn: categoricalColumns[0]?.id || tableData.columns[0]?.id || '',
+        yAxisColumns: numericColumns.length > 0
+          ? [{ columnId: numericColumns[0].id, aggregation: AggregationType.SUM }]
+          : [{ columnId: tableData.columns[1]?.id || '', aggregation: AggregationType.SUM }],
+        title: '',
+        showDataLabels: true,
+        showLegend: true,
+        xAxisSort: 'none',
+      });
+    }
+  }, [columnIds]);
 
   const loadData = async () => {
     try {
@@ -190,15 +218,15 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
           />
         );
       case ViewType.CHART:
-        return (
+        return chartConfig ? (
           <ChartView
             ref={chartRef}
             tableData={tableData}
             settings={plugin.settings}
             chartType={chartType}
-            onChartTypeChange={handleChartTypeChange}
+            chartConfig={chartConfig}
           />
-        );
+        ) : null;
       case ViewType.CALENDAR:
         return (
           <CalendarView
@@ -237,6 +265,8 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
           chartType={chartType}
           onChartTypeChange={handleChartTypeChange}
           chartRef={chartRef}
+          chartConfig={chartConfig}
+          onChartConfigChange={setChartConfig}
         />
       </div>
       <div className="tableview-content">

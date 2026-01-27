@@ -205,4 +205,4 @@ const EditableCell: React.FC<EditableCellProps> = ({
   );
 };
 
-export default EditableCell;
+export default React.memo(EditableCell);

@@ -6,15 +6,23 @@ import { AggregationType } from './table';
 export type ChartType = 'bar' | 'line' | 'pie' | 'doughnut' | 'area' | 'scatter';
 
 /**
+ * Y 轴列配置（每个 Y 轴字段独立聚合）
+ */
+export interface YAxisColumnConfig {
+  columnId: string;
+  aggregation: AggregationType;
+}
+
+/**
  * 图表配置
  */
 export interface ChartConfig {
   title?: string;                // 图表标题
   xAxisColumn: string;           // X 轴列 ID
-  yAxisColumns: string[];        // Y 轴列 ID 数组
+  yAxisColumns: YAxisColumnConfig[]; // Y 轴列配置数组
   groupByColumn?: string;        // 分组列 ID
-  aggregation?: AggregationType; // 聚合类型
-  xAxisSort?: 'none' | 'asc' | 'desc'; // X 轴排序
+  xAxisSort?: 'none' | 'asc' | 'desc' | 'value_asc' | 'value_desc'; // X 轴排序
+  ignoreZero?: boolean;          // 忽略零值
   showDataLabels?: boolean;      // 显示数据标签
   showLegend?: boolean;          // 显示图例
   showPercentage?: boolean;      // 显示百分比

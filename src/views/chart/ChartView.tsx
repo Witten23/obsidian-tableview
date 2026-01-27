@@ -1,7 +1,6 @@
-import React, { useState, useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
+import React, { useMemo, useRef, forwardRef, useImperativeHandle } from 'react';
 import ReactECharts from 'echarts-for-react';
-import { EChartsOption } from 'echarts';
-import { TableData, ColumnType, AggregationType } from '../../types/table';
+import { TableData } from '../../types/table';
 import { TableViewSettings } from '../../settings/defaultSettings';
 import { ChartType, ChartConfig } from '../../types/chart';
 import { ChartService } from '../../services/ChartService';
@@ -15,17 +14,14 @@ interface ChartViewProps {
   tableData: TableData;
   settings: TableViewSettings;
   chartType: ChartType;
-  onChartTypeChange: (type: ChartType) => void;
+  chartConfig: ChartConfig;
 }
 
-/**
- * 图表视图组件
- */
 const ChartView = forwardRef<ChartViewHandle, ChartViewProps>(({
   tableData,
   settings,
   chartType,
-  onChartTypeChange
+  chartConfig
 }, ref) => {
   const lang = settings.language;
   const chartRef = useRef<ReactECharts>(null);
@@ -39,47 +35,12 @@ const ChartView = forwardRef<ChartViewHandle, ChartViewProps>(({
     }
   }));
 
-  // 获取数字列和日期列
-  const numericColumns = useMemo(() =>
-    tableData.columns.filter(col => col.type === ColumnType.NUMBER),
-    [tableData.columns]
-  );
-
-  const categoricalColumns = useMemo(() =>
-    tableData.columns.filter(col =>
-      col.type === ColumnType.TEXT ||
-      col.type === ColumnType.DATE ||
-      col.type === ColumnType.SELECT
-    ),
-    [tableData.columns]
-  );
-
-  const [chartConfig, setChartConfig] = useState<ChartConfig>(() => ({
-    xAxisColumn: categoricalColumns[0]?.id || tableData.columns[0]?.id || '',
-    yAxisColumns: numericColumns.length > 0
-      ? [numericColumns[0].id]
-      : [tableData.columns[1]?.id || ''],
-    title: 'Chart',
-    showDataLabels: true,
-    showLegend: true,
-    aggregation: AggregationType.SUM,
-    xAxisSort: 'none',
-  }));
-
-  // 生成图表配置
   const chartOption = useMemo(() => {
     try {
       if (!chartConfig.xAxisColumn || chartConfig.yAxisColumns.length === 0) {
         return null;
       }
-
-      const option = ChartService.generateChartOption(
-        tableData,
-        chartType,
-        chartConfig
-      );
-
-      // 应用主题
+      const option = ChartService.generateChartOption(tableData, chartType, chartConfig);
       const isDark = document.body.classList.contains('theme-dark');
       return ChartService.applyTheme(option, isDark);
     } catch (error) {
@@ -87,70 +48,6 @@ const ChartView = forwardRef<ChartViewHandle, ChartViewProps>(({
       return null;
     }
   }, [tableData, chartType, chartConfig]);
-
-  // 处理 X 轴列变化
-  const handleXAxisChange = (columnId: string) => {
-    setChartConfig(prev => ({
-      ...prev,
-      xAxisColumn: columnId,
-    }));
-  };
-
-  // 处理 Y 轴列变化
-  const handleYAxisChange = (columnId: string, checked: boolean) => {
-    setChartConfig(prev => {
-      const yAxisColumns = checked
-        ? [...prev.yAxisColumns, columnId]
-        : prev.yAxisColumns.filter(id => id !== columnId);
-
-      return {
-        ...prev,
-        yAxisColumns,
-      };
-    });
-  };
-
-  // 处理聚合方式变化
-  const handleAggregationChange = (aggregation: string) => {
-    setChartConfig(prev => ({
-      ...prev,
-      aggregation: aggregation as AggregationType,
-    }));
-  };
-
-  // 处理 X 轴排序变化
-  const handleXAxisSortChange = (sort: 'none' | 'asc' | 'desc') => {
-    setChartConfig(prev => ({
-      ...prev,
-      xAxisSort: sort,
-    }));
-  };
-
-
-
-  // 处理数据标签显示切换
-  const handleToggleDataLabels = () => {
-    setChartConfig(prev => ({
-      ...prev,
-      showDataLabels: !prev.showDataLabels,
-    }));
-  };
-
-  // 处理图例显示切换
-  const handleToggleLegend = () => {
-    setChartConfig(prev => ({
-      ...prev,
-      showLegend: !prev.showLegend,
-    }));
-  };
-
-  // 处理平滑折线切换
-  const handleToggleSmoothLine = () => {
-    setChartConfig(prev => ({
-      ...prev,
-      smoothLine: !prev.smoothLine,
-    }));
-  };
 
   if (tableData.rows.length === 0) {
     return (
@@ -164,104 +61,6 @@ const ChartView = forwardRef<ChartViewHandle, ChartViewProps>(({
 
   return (
     <div className="chart-view">
-      {/* 图表配置面板 */}
-      <div className="chart-controls">
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.xAxis')}:</label>
-          <select
-            className="chart-select"
-            value={chartConfig.xAxisColumn}
-            onChange={e => handleXAxisChange(e.target.value)}
-          >
-            {tableData.columns.map(col => (
-              <option key={col.id} value={col.id}>
-                {col.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.xAxisSort')}:</label>
-          <select
-            className="chart-select"
-            value={chartConfig.xAxisSort || 'none'}
-            onChange={e => handleXAxisSortChange(e.target.value as 'none' | 'asc' | 'desc')}
-          >
-            <option value="none">{t(lang, 'chart.none')}</option>
-            <option value="asc">{t(lang, 'chart.ascending')}</option>
-            <option value="desc">{t(lang, 'chart.descending')}</option>
-          </select>
-        </div>
-
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.yAxis')}:</label>
-          <div className="chart-checkbox-group">
-            {numericColumns.map(col => (
-              <label key={col.id} className="chart-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={chartConfig.yAxisColumns.includes(col.id)}
-                  onChange={e => handleYAxisChange(col.id, e.target.checked)}
-                />
-                {col.name}
-              </label>
-            ))}
-            {numericColumns.length === 0 && (
-              <span className="text-muted">{t(lang, 'chart.noNumericColumns')}</span>
-            )}
-          </div>
-        </div>
-
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.aggregation')}:</label>
-          <select
-            className="chart-select"
-            value={chartConfig.aggregation || AggregationType.SUM}
-            onChange={e => handleAggregationChange(e.target.value)}
-          >
-            <option value={AggregationType.SUM}>{t(lang, 'chart.sum')}</option>
-            <option value={AggregationType.COUNT}>{t(lang, 'chart.count')}</option>
-            <option value={AggregationType.AVERAGE}>{t(lang, 'chart.average')}</option>
-            <option value={AggregationType.MIN}>{t(lang, 'chart.min')}</option>
-            <option value={AggregationType.MAX}>{t(lang, 'chart.max')}</option>
-          </select>
-        </div>
-
-        <div className="chart-controls-section">
-          <label className="control-label">{t(lang, 'chart.options')}:</label>
-          <div className="chart-checkbox-group">
-            <label className="chart-checkbox-label">
-              <input
-                type="checkbox"
-                checked={chartConfig.showDataLabels !== false}
-                onChange={handleToggleDataLabels}
-              />
-              {t(lang, 'chart.showDataLabels')}
-            </label>
-            <label className="chart-checkbox-label">
-              <input
-                type="checkbox"
-                checked={chartConfig.showLegend !== false}
-                onChange={handleToggleLegend}
-              />
-              {t(lang, 'chart.showLegend')}
-            </label>
-            {(chartType === 'line' || chartType === 'area') && (
-              <label className="chart-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={chartConfig.smoothLine || false}
-                  onChange={handleToggleSmoothLine}
-                />
-                {t(lang, 'chart.smoothLine')}
-              </label>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* 图表容器 */}
       <div className="chart-container">
         {chartOption ? (
           <ReactECharts

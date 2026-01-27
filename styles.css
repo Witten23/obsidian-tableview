@@ -389,8 +389,7 @@
   border-radius: 4px;
   box-shadow: var(--shadow-s);
   min-width: 200px;
-  max-height: 300px;
-  overflow-y: auto;
+  overflow: visible;
   z-index: 1000;
   padding: 0.5rem;
 }
@@ -1987,4 +1986,152 @@
 
 .tag-add-button:hover {
   background: #1E6CF6;
+}
+
+/* Notion 风格图表设置菜单 */
+.notion-settings-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+}
+
+.notion-menu-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px;
+}
+
+.notion-menu-section + .notion-menu-section {
+  border-top: 1px solid var(--background-modifier-border);
+}
+
+.notion-menu-section-title {
+  padding: 6px 8px 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.notion-menu-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  position: relative;
+}
+
+.notion-menu-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.notion-menu-item-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notion-menu-item-label {
+  flex: 1;
+  font-size: 14px;
+}
+
+.notion-menu-item-value {
+  display: flex;
+  align-items: center;
+  color: var(--text-faint);
+  font-size: 14px;
+}
+
+.notion-menu-item-value-text {
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 开关 */
+.notion-toggle {
+  position: relative;
+  width: 26px;
+  height: 14px;
+  padding: 2px;
+  border-radius: 44px;
+  background: var(--background-modifier-border);
+  cursor: pointer;
+  box-sizing: content-box;
+}
+
+.notion-toggle.active {
+  background: var(--interactive-accent);
+}
+
+.notion-toggle-knob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 200ms;
+}
+
+.notion-toggle.active .notion-toggle-knob {
+  transform: translateX(12px);
+}
+
+.notion-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  cursor: pointer;
+}
+
+/* 二级弹窗 */
+.notion-submenu {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: 0;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 140px;
+  overflow: visible;
+  z-index: 10001;
+  padding: 4px 0;
+}
+
+.notion-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+}
+
+.notion-submenu-item:hover {
+  background: var(--background-modifier-hover);
+}
+
+.notion-submenu-item.has-third-menu {
+  padding-right: 28px;
+}
+
+.notion-third-menu {
+  position: absolute;
+  right: calc(100% + 4px);
+  top: 0;
+  z-index: 10002;
 }

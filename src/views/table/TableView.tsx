@@ -78,7 +78,8 @@ const TableView: React.FC<TableViewProps> = ({
     setColumnFiltersState(filters);
   }, [columnFilters]);
 
-  // 应用外部列可见性
+  // 应用外部列可见性 - 仅在 visibleColumns 列表变化时更新
+  const visibleColumnsKey = visibleColumns.join(',');
   React.useEffect(() => {
     if (visibleColumns.length > 0) {
       const visibility: VisibilityState = {};
@@ -87,7 +88,7 @@ const TableView: React.FC<TableViewProps> = ({
       });
       setColumnVisibility(visibility);
     }
-  }, [visibleColumns, tableData.columns]);
+  }, [visibleColumnsKey]);
 
   // 处理单元格保存 - 使用稳定的引用
   const handleCellSave = React.useCallback(async (rowId: string, columnId: string, value: any) => {
@@ -189,14 +190,21 @@ const TableView: React.FC<TableViewProps> = ({
     await onSave(updatedTableData);
   };
 
-  // 创建列定义
+  // 创建列定义 - 基于列结构内容（而非引用）决定是否重建，避免编辑单元格时整表重建
+  const columnsStructureKey = useMemo(
+    () => tableData.columns.map(c =>
+      `${c.id}:${c.type}:${c.name}:${(c.config?.options || []).join('|')}`
+    ).join(','),
+    [tableData.columns]
+  );
   const columns = useMemo(
     () => createTableColumns(
       tableData.columns,
       settings.enableEditing !== false,
       handleCellSave
     ),
-    [tableData.columns, settings.enableEditing, handleCellSave]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [columnsStructureKey, settings.enableEditing, handleCellSave]
   );
 
   // 创建表格实例
@@ -216,6 +224,7 @@ const TableView: React.FC<TableViewProps> = ({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getRowId: (row) => row.id,
     columnResizeMode: 'onChange',
     enableColumnResizing: true,
   });
