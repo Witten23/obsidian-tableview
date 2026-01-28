@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -16,6 +16,7 @@ import { createTableColumns } from '../../utils/columnAdapter';
 import AggregationFooter from '../../components/AggregationFooter';
 import { ColumnType } from '../../types/table';
 import ColumnMenu from '../../components/ColumnMenu';
+import { scrollPositionCache } from '../../services/CacheService';
 
 const getColumnIcon = (type: ColumnType): string => {
   switch (type) {
@@ -38,6 +39,7 @@ interface TableViewProps {
   columnFilters?: Record<string, string>;
   visibleColumns?: string[];
   onDeleteRow?: (rowId: string) => Promise<void>;
+  onAddRow?: () => Promise<void>;
 }
 
 /**
@@ -49,7 +51,8 @@ const TableView: React.FC<TableViewProps> = ({
   settings,
   columnFilters = {},
   visibleColumns = [],
-  onDeleteRow
+  onDeleteRow,
+  onAddRow
 }) => {
   // 表格状态
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -60,6 +63,32 @@ const TableView: React.FC<TableViewProps> = ({
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; rowId: string } | null>(null);
   const [draggedRowId, setDraggedRowId] = useState<string | null>(null);
   const [dragOverRowId, setDragOverRowId] = useState<string | null>(null);
+
+  // 滚动容器 ref
+  const containerRef = useRef<HTMLDivElement>(null);
+  const cacheKey = tableData.metadata.sourceFile;
+
+  // 获取 Obsidian 笔记页面的滚动容器
+  const getPageScroller = () => {
+    const el = containerRef.current;
+    if (!el) return null;
+    // Obsidian 的滚动容器
+    return el.closest('.cm-scroller') || el.closest('.markdown-preview-view');
+  };
+
+  // 组件挂载后恢复滚动位置
+  useEffect(() => {
+    const savedScrollTop = scrollPositionCache.get(cacheKey);
+    if (savedScrollTop !== undefined) {
+      requestAnimationFrame(() => {
+        const scroller = getPageScroller();
+        if (scroller) {
+          scroller.scrollTop = savedScrollTop;
+        }
+        scrollPositionCache.delete(cacheKey);
+      });
+    }
+  }, [cacheKey]);
 
   // 使用 ref 保存最新的 tableData 和 onSave，避免 handleCellSave 频繁变化
   const tableDataRef = React.useRef(tableData);
@@ -93,6 +122,12 @@ const TableView: React.FC<TableViewProps> = ({
   // 处理单元格保存 - 使用稳定的引用
   const handleCellSave = React.useCallback(async (rowId: string, columnId: string, value: any) => {
     console.log('[TableView] handleCellSave called', { rowId, columnId, value });
+
+    // 保存 Obsidian 页面滚动位置
+    const scroller = getPageScroller();
+    if (scroller) {
+      scrollPositionCache.set(cacheKey, scroller.scrollTop);
+    }
 
     const currentTableData = tableDataRef.current;
 
@@ -151,10 +186,16 @@ const TableView: React.FC<TableViewProps> = ({
 
     // 调用父组件的保存方法
     await onSaveRef.current(updatedTableData);
-  }, []); // 空依赖数组，引用永远稳定
+  }, [cacheKey]); // cacheKey 用于滚动位置保存
 
   // 处理列类型修改
   const handleColumnTypeChange = async (columnId: string, newType: ColumnType) => {
+    // 保存 Obsidian 页面滚动位置
+    const scroller = getPageScroller();
+    if (scroller) {
+      scrollPositionCache.set(cacheKey, scroller.scrollTop);
+    }
+
     const updatedColumns = tableData.columns.map(col => {
       if (col.id !== columnId) return col;
 
@@ -309,7 +350,7 @@ const TableView: React.FC<TableViewProps> = ({
       } as React.CSSProperties}
     >
       {/* 表格容器 */}
-      <div className="table-container">
+      <div className="table-container" ref={containerRef}>
         <table className="tableview-table">
           <thead>
             {table.getHeaderGroups().map(headerGroup => (
@@ -381,6 +422,12 @@ const TableView: React.FC<TableViewProps> = ({
                 onDrop={async (e) => {
                   e.preventDefault();
                   if (!draggedRowId || draggedRowId === row.original.id) return;
+
+                  // 保存 Obsidian 页面滚动位置
+                  const scroller = getPageScroller();
+                  if (scroller) {
+                    scrollPositionCache.set(cacheKey, scroller.scrollTop);
+                  }
 
                   const fromIndex = tableData.rows.findIndex(r => r.id === draggedRowId);
                   const toIndex = tableData.rows.findIndex(r => r.id === row.original.id);
@@ -456,6 +503,18 @@ const TableView: React.FC<TableViewProps> = ({
             ))}
           </tbody>
         </table>
+
+        {/* 新增行按钮 */}
+        {onAddRow && (
+          <div className="add-row-container">
+            <button
+              className="add-row-button"
+              onClick={onAddRow}
+            >
+              + 新一行
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 聚合统计底栏 */}

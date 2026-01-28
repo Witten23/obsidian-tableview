@@ -19,7 +19,6 @@
   align-items: center;
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--background-modifier-border);
-  background-color: var(--background-secondary);
   flex-wrap: wrap;
   gap: 0.5rem;
 }
@@ -150,9 +149,48 @@
   padding: 0 1rem; /* 左右内边距,避免内容紧贴边缘 */
 }
 
+/* 新增行容器 */
+.table-container .add-row-container {
+  display: flex !important;
+  align-items: center !important;
+  height: var(--row-height) !important;
+  padding-inline: 2px;
+  gap: 4px;
+}
+
+/* 新增行按钮 */
+.add-row-button {
+  user-select: none;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  border: none !important;
+  border-radius: 6px;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: var(--text-muted);
+  font-size: 14px;
+  transition: background 20ms ease-in;
+  box-shadow: none !important;
+  line-height: 1 !important;
+  font-weight: normal !important;
+}
+
+.add-row-button:hover {
+  background: var(--background-modifier-hover);
+}
+
+.add-row-button:focus {
+  outline: none;
+}
+
 .tableview-table {
   width: 100%;
   border-collapse: collapse;
+  margin: 0 !important;
 }
 
 .tableview-table th {
@@ -738,6 +776,12 @@
   align-items: center;
   width: 100%;
   font-size: inherit;
+  box-sizing: border-box;
+}
+
+.editable-cell::before {
+  content: '\200b';
+  display: inline-block;
 }
 
 .editable-cell.editable {

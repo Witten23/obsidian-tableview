@@ -114,7 +114,7 @@ export default class TableViewPlugin extends Plugin {
       // 检查是否是表格行
       if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
         inTable = true;
-        tableLines.push(line);
+        tableLines.push(trimmed);
         continue;
       }
 

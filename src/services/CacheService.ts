@@ -304,3 +304,6 @@ export class TableDataCache {
 
 // 导出全局单例
 export const tableDataCache = new TableDataCache();
+
+// 滚动位置缓存（用于保存编辑后恢复滚动位置）
+export const scrollPositionCache = new Map<string, number>();

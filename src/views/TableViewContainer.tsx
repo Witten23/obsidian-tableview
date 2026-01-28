@@ -27,7 +27,9 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
   sourcePath
 }) => {
   // 同步从缓存初始化，避免保存后代码块重建时闪烁
-  const cachedData = tableDataCache.get(config.source || sourcePath, config.tableContent);
+  // 优先精确匹配，失败则用 filePath 兜底
+  const source = config.source || sourcePath;
+  const cachedData = tableDataCache.get(source, config.tableContent) || tableDataCache.get(source);
   const [tableData, setTableData] = useState<TableData | null>(cachedData);
   const [currentView, setCurrentView] = useState<ViewType>(
     config.view || ViewType.TABLE
@@ -80,7 +82,10 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
 
   const loadData = async () => {
     try {
-      setIsLoading(true);
+      // 如果已有数据（来自缓存），不显示 loading 状态，静默刷新
+      if (!tableData) {
+        setIsLoading(true);
+      }
       setError(null);
 
       const dataService = new DataService(plugin.app);
@@ -125,6 +130,21 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
       console.error('Error adding row:', err);
       alert('添加行失败,请重试');
     }
+  };
+
+  // 添加空白新行
+  const handleAddNewRow = async () => {
+    if (!tableData) return;
+
+    const newRow = {
+      id: `row-${Date.now()}`,
+      cells: tableData.columns.reduce((acc, col) => {
+        acc[col.id] = '';
+        return acc;
+      }, {} as Record<string, any>)
+    };
+
+    await handleAddRow(newRow);
   };
 
   // 删除行
@@ -215,6 +235,7 @@ const TableViewContainer: React.FC<TableViewContainerProps> = ({
             columnFilters={columnFilters}
             visibleColumns={visibleColumns}
             onDeleteRow={handleDeleteRow}
+            onAddRow={handleAddNewRow}
           />
         );
       case ViewType.CHART:
