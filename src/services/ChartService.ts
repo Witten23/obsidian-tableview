@@ -1,6 +1,6 @@
 import { EChartsOption } from 'echarts';
 import { TableData, Row, Column, ColumnType, CellValue, AggregationType } from '../types/table';
-import { ChartType, ChartConfig, YAxisColumnConfig } from '../types/chart';
+import { ChartType, ChartConfig, YAxisColumnConfig, COLOR_SCHEMES } from '../types/chart';
 
 /**
  * 图表数据点
@@ -153,16 +153,19 @@ export class ChartService {
   private static aggregate(values: number[], type: AggregationType | string): number {
     if (values.length === 0) return 0;
 
+    let result: number;
     switch (type) {
       case AggregationType.SUM:
       case 'sum':
-        return values.reduce((sum, val) => sum + val, 0);
+        result = values.reduce((sum, val) => sum + val, 0);
+        break;
       case AggregationType.COUNT:
       case 'count':
         return values.length;
       case AggregationType.AVERAGE:
       case 'average':
-        return values.reduce((sum, val) => sum + val, 0) / values.length;
+        result = values.reduce((sum, val) => sum + val, 0) / values.length;
+        break;
       case AggregationType.MIN:
       case 'min':
         return Math.min(...values);
@@ -173,12 +176,23 @@ export class ChartService {
       case 'median':
         const sorted = [...values].sort((a, b) => a - b);
         const mid = Math.floor(sorted.length / 2);
-        return sorted.length % 2 === 0
+        result = sorted.length % 2 === 0
           ? (sorted[mid - 1] + sorted[mid]) / 2
           : sorted[mid];
+        break;
       default:
-        return values.reduce((sum, val) => sum + val, 0);
+        result = values.reduce((sum, val) => sum + val, 0);
     }
+    // 修复浮点数精度问题，保留2位小数
+    return Math.round(result * 100) / 100;
+  }
+
+  /**
+   * 获取颜色方案的颜色数组
+   */
+  private static getColors(config: ChartConfig): string[] {
+    const scheme = config.colorScheme || 'auto';
+    return COLOR_SCHEMES[scheme]?.colors || COLOR_SCHEMES.auto.colors;
   }
 
   /**
@@ -188,7 +202,9 @@ export class ChartService {
     dataset: ChartDataset,
     config: ChartConfig
   ): EChartsOption {
+    const colors = this.getColors(config);
     return {
+      color: colors,
       title: {
         text: config.title || '',
         show: !!config.title,
@@ -224,7 +240,11 @@ export class ChartService {
       series: dataset.series.map(s => ({
         name: s.name,
         type: 'bar',
-        data: s.data,
+        data: s.data.map((val, i) => ({
+          value: val,
+          itemStyle: { color: colors[i % colors.length] },
+        })),
+        barMaxWidth: 30,
         label: {
           show: config.showDataLabels || false,
           position: 'top',
@@ -243,7 +263,9 @@ export class ChartService {
     dataset: ChartDataset,
     config: ChartConfig
   ): EChartsOption {
+    const colors = this.getColors(config);
     return {
+      color: colors,
       title: {
         text: config.title || '',
         show: !!config.title,
@@ -294,6 +316,7 @@ export class ChartService {
     dataset: ChartDataset,
     config: ChartConfig
   ): EChartsOption {
+    const colors = this.getColors(config);
     // 饼图只使用第一个系列的数据
     const seriesData = dataset.labels.map((label, index) => ({
       name: label,
@@ -301,6 +324,7 @@ export class ChartService {
     }));
 
     return {
+      color: colors,
       title: {
         text: config.title || '',
         show: !!config.title,
@@ -397,7 +421,9 @@ export class ChartService {
     dataset: ChartDataset,
     config: ChartConfig
   ): EChartsOption {
+    const colors = this.getColors(config);
     return {
+      color: colors,
       title: {
         text: config.title || '',
         show: !!config.title,

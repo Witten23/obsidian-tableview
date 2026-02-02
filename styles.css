@@ -1,5 +1,25 @@
 /* TableView Plugin - Main Styles */
 
+/* Material Symbols 图标样式 */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'liga';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
 /* 容器样式 */
 .tableview-container {
   width: 100%;
@@ -17,8 +37,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 0.5rem 1rem;
+  border-bottom: none;
+  background-color: var(--background-primary);
   flex-wrap: wrap;
   gap: 0.5rem;
 }
@@ -33,44 +54,50 @@
 /* 视图切换器 */
 .view-switcher {
   display: flex;
-  gap: 0.5rem;
   align-items: center;
+  background-color: rgba(148, 163, 184, 0.15);
+  padding: 4px;
+  border-radius: 8px;
+  gap: 0;
 }
 
 .tableview-container .view-switcher-btn {
   display: flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.4rem 0.75rem;
+  gap: 6px;
+  padding: 4px 12px;
   border: none !important;
-  border-radius: 0 !important;
+  border-radius: 6px !important;
   background-color: transparent !important;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: 12px;
   transition: all 0.15s ease;
   font-weight: 400;
+  box-shadow: none !important;
 }
 
 .tableview-container .view-switcher-btn:hover {
+  background-color: rgba(148, 163, 184, 0.2) !important;
   color: var(--text-normal);
 }
 
 .tableview-container .view-switcher-btn.active {
-  background-color: var(--background-secondary) !important;
-  color: var(--text-normal);
-  border: 1px solid var(--background-modifier-border) !important;
-  border-radius: 6px !important;
+  background-color: var(--background-primary) !important;
+  color: #6366f1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
   font-weight: 500;
 }
 
 .tableview-container .view-switcher-btn .view-icon {
-  font-size: 1rem;
-  opacity: 0.8;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
 }
 
 .tableview-container .view-switcher-btn.active .view-icon {
-  opacity: 1;
+  color: #6366f1;
 }
 
 .tableview-container .view-switcher-btn .view-label {
@@ -191,25 +218,41 @@
   width: 100%;
   border-collapse: collapse;
   margin: 0 !important;
+  text-align: left;
 }
 
-.tableview-table th {
-  padding: 0.5rem 0.75rem;
-  text-align: left;
-  font-weight: 500;
-  font-size: 0.75rem;
-  color: rgba(0, 0, 0, 0.4);
-  background-color: transparent;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  border-left: none;
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+.tableview-table thead {
   position: sticky;
   top: 0;
   z-index: 10;
 }
 
+.tableview-table thead tr {
+  background-color: transparent;
+}
+
+.tableview-table th {
+  padding: 0 24px;
+  height: var(--row-height);
+  text-align: left;
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: transparent;
+  border: none;
+  border-bottom: 1px solid var(--background-modifier-border);
+  position: relative;
+  vertical-align: middle;
+}
+
+.tableview-table th:last-child {
+  border-right: none;
+}
+
 .tableview-table th:hover {
-  background-color: rgba(0, 0, 0, 0.03);
+  background-color: var(--background-modifier-hover);
 }
 
 .tableview-table td {
@@ -228,14 +271,24 @@
 
 .row-number-header,
 .row-number {
-  width: 40px;
+  width: 64px;
   text-align: center;
-  padding: 0 0.5rem;
-  color: rgba(0, 0, 0, 0.3);
-  font-size: 0.7rem;
-  font-weight: 400;
+  padding: 0 24px;
+  height: var(--row-height);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   position: relative;
   vertical-align: middle;
+  border-right: none;
+}
+
+.row-number {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-faint);
 }
 
 /* 加载状态 */
@@ -428,7 +481,7 @@
   box-shadow: var(--shadow-s);
   min-width: 200px;
   overflow: visible;
-  z-index: 1000;
+  z-index: 10000;
   padding: 0.5rem;
 }
 
@@ -599,13 +652,20 @@
 .header-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 8px;
+}
+
+.header-content .column-icon {
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
 }
 
 .sort-indicator {
   color: var(--interactive-accent);
   font-weight: bold;
+  margin-left: 4px;
 }
 
 /* 列过滤输入 */

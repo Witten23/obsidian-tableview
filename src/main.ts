@@ -18,6 +18,9 @@ export default class TableViewPlugin extends Plugin {
   async onload() {
     console.log('Loading TableView Plugin');
 
+    // 加载 Material Symbols 字体
+    this.loadMaterialSymbols();
+
     // 加载设置
     await this.loadSettings();
 
@@ -32,6 +35,20 @@ export default class TableViewPlugin extends Plugin {
 
     // 注册命令
     this.registerCommands();
+  }
+
+  /**
+   * 加载 Material Symbols 字体
+   */
+  private loadMaterialSymbols() {
+    const linkId = 'tableview-material-symbols';
+    if (!document.getElementById(linkId)) {
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap';
+      document.head.appendChild(link);
+    }
   }
 
   /**

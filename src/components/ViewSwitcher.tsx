@@ -14,10 +14,10 @@ const ViewSwitcher: React.FC<ViewSwitcherProps> = ({
   onViewChange
 }) => {
   const views = [
-    { type: ViewType.TABLE, label: '表格', icon: '📊' },
-    { type: ViewType.CHART, label: '图表', icon: '📈' },
-    { type: ViewType.CALENDAR, label: '日历', icon: '📅' },
-    { type: ViewType.KANBAN, label: '看板', icon: '📋' }
+    { type: ViewType.TABLE, label: '表格', icon: 'grid_on' },
+    { type: ViewType.CHART, label: '图表', icon: 'bar_chart' },
+    { type: ViewType.CALENDAR, label: '日历', icon: 'calendar_today' },
+    { type: ViewType.KANBAN, label: '看板', icon: 'view_kanban' }
   ];
 
   return (
@@ -28,21 +28,8 @@ const ViewSwitcher: React.FC<ViewSwitcherProps> = ({
           className={`view-switcher-btn ${currentView === view.type ? 'active' : ''}`}
           onClick={() => onViewChange(view.type)}
           title={view.label}
-          style={currentView === view.type ? {
-            backgroundColor: 'var(--background-secondary)',
-            border: '1px solid var(--background-modifier-border)',
-            borderRadius: '6px',
-            padding: '0.4rem 0.75rem'
-          } : {
-            backgroundColor: 'transparent',
-            border: 'none',
-            borderRadius: '0',
-            padding: '0.4rem 0.75rem',
-            boxShadow: 'none',
-            outline: 'none'
-          }}
         >
-          <span className="view-icon">{view.icon}</span>
+          <span className="view-icon material-symbols-outlined">{view.icon}</span>
           <span className="view-label">{view.label}</span>
         </button>
       ))}

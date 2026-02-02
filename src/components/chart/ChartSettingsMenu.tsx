@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { TableData, Column, ColumnType, AggregationType } from '../../types/table';
-import { ChartType, ChartConfig, YAxisColumnConfig } from '../../types/chart';
+import { ChartType, ChartConfig, YAxisColumnConfig, ColorScheme, COLOR_SCHEMES } from '../../types/chart';
 import { ChartViewHandle } from '../../views/chart/ChartView';
 
 interface ChartSettingsMenuProps {
@@ -12,7 +13,7 @@ interface ChartSettingsMenuProps {
   chartRef?: React.RefObject<ChartViewHandle>;
 }
 
-type SubMenuType = 'xAxisContent' | 'xAxisSort' | 'yAxisContent' | null;
+type SubMenuType = 'xAxisContent' | 'xAxisSort' | 'yAxisContent' | 'colorScheme' | null;
 type ThirdMenuColumnId = string | null;
 
 const AGGREGATION_OPTIONS: { value: AggregationType; label: string }[] = [
@@ -42,11 +43,31 @@ const ChartSettingsMenu: React.FC<ChartSettingsMenuProps> = ({
 }) => {
   const [activeSubMenu, setActiveSubMenu] = useState<SubMenuType>(null);
   const [thirdMenuColumnId, setThirdMenuColumnId] = useState<ThirdMenuColumnId>(null);
+  const [colorMenuPos, setColorMenuPos] = useState<{ top: number; left: number } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const colorMenuItemRef = useRef<HTMLDivElement>(null);
 
   const updateConfig = useCallback((partial: Partial<ChartConfig>) => {
     onChartConfigChange({ ...chartConfig, ...partial });
   }, [chartConfig, onChartConfigChange]);
+
+  // 计算颜色菜单位置
+  useEffect(() => {
+    if (activeSubMenu === 'colorScheme' && colorMenuItemRef.current) {
+      const rect = colorMenuItemRef.current.getBoundingClientRect();
+      const menuWidth = 200;
+      const menuHeight = 380;
+      const viewportHeight = window.innerHeight;
+      // 如果下方空间不足，向上弹出
+      const top = rect.bottom + menuHeight > viewportHeight
+        ? Math.max(10, rect.top - menuHeight + rect.height)
+        : rect.top;
+      // 紧贴一级菜单左侧
+      setColorMenuPos({ top, left: rect.left - menuWidth - 4 });
+    } else {
+      setColorMenuPos(null);
+    }
+  }, [activeSubMenu]);
 
   // 获取当前 X 轴列名
   const xAxisColumnName = tableData.columns.find(c => c.id === chartConfig.xAxisColumn)?.name || '选择';
@@ -398,6 +419,56 @@ const ChartSettingsMenu: React.FC<ChartSettingsMenuProps> = ({
           </div>
         )}
       </div>
+
+      {/* 风格 */}
+      <div className="notion-menu-section">
+        <div className="notion-menu-section-title">风格</div>
+        <div
+          className="notion-menu-item"
+          ref={colorMenuItemRef}
+          onClick={() => setActiveSubMenu(activeSubMenu === 'colorScheme' ? null : 'colorScheme')}
+        >
+          <div className="notion-menu-item-icon">
+            <div style={{ width: 16, height: 16, borderRadius: 4, background: 'linear-gradient(135deg, #5B8FF9, #61DDAA, #F6BD16, #7262FD)' }} />
+          </div>
+          <div className="notion-menu-item-label">颜色</div>
+          <div className="notion-menu-item-value">
+            <span className="notion-menu-item-value-text">{COLOR_SCHEMES[chartConfig.colorScheme || 'auto'].label}</span>
+            <ChevronRight />
+          </div>
+        </div>
+      </div>
+
+      {/* 颜色子菜单 Portal */}
+      {activeSubMenu === 'colorScheme' && colorMenuPos && createPortal(
+        <div
+          className="notion-submenu"
+          style={{
+            position: 'fixed',
+            top: colorMenuPos.top,
+            left: colorMenuPos.left,
+            zIndex: 10003,
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {(Object.keys(COLOR_SCHEMES) as ColorScheme[]).map(scheme => (
+            <div
+              key={scheme}
+              className={`notion-submenu-item ${(chartConfig.colorScheme || 'auto') === scheme ? 'active' : ''}`}
+              onClick={(e) => { e.stopPropagation(); updateConfig({ colorScheme: scheme }); setActiveSubMenu(null); }}
+            >
+              {(chartConfig.colorScheme || 'auto') === scheme && <CheckIcon />}
+              <span>{COLOR_SCHEMES[scheme].label}</span>
+              <div style={{ display: 'flex', gap: 3, marginLeft: 'auto' }}>
+                {COLOR_SCHEMES[scheme].colors.slice(0, 5).map((color, i) => (
+                  <div key={i} style={{ width: 12, height: 12, borderRadius: 2, backgroundColor: color }} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>,
+        document.body
+      )}
 
       {/* 导出 */}
       <div className="notion-menu-section">

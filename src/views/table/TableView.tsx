@@ -20,15 +20,15 @@ import { scrollPositionCache } from '../../services/CacheService';
 
 const getColumnIcon = (type: ColumnType): string => {
   switch (type) {
-    case ColumnType.CHECKBOX: return '⊙';
-    case ColumnType.NUMBER: return '#';
-    case ColumnType.TEXT: return '≡';
-    case ColumnType.DATE: return '📅';
-    case ColumnType.SELECT: return 'Aa';
-    case ColumnType.TAG: return '🏷';
-    case ColumnType.MULTI_SELECT: return 'Aa';
-    case ColumnType.LINK: return '🔗';
-    default: return '≡';
+    case ColumnType.CHECKBOX: return 'check_box';
+    case ColumnType.NUMBER: return 'tag';
+    case ColumnType.TEXT: return 'subject';
+    case ColumnType.DATE: return 'event';
+    case ColumnType.SELECT: return 'sell';
+    case ColumnType.TAG: return 'sell';
+    case ColumnType.MULTI_SELECT: return 'sell';
+    case ColumnType.LINK: return 'link';
+    default: return 'subject';
   }
 };
 
@@ -367,9 +367,8 @@ const TableView: React.FC<TableViewProps> = ({
                     <div
                       className="header-content"
                       onClick={header.column.getToggleSortingHandler()}
-                      style={{ display: 'flex', alignItems: 'center' }}
                     >
-                      <span className="column-icon" style={{ opacity: 0.6, marginRight: '6px' }}>
+                      <span className="column-icon material-symbols-outlined">
                         {getColumnIcon((header.column.columnDef.meta as any)?.type as ColumnType)}
                       </span>
                       {flexRender(

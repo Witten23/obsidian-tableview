@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Refined Plugin Table View</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#6366f1",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                },
+            },
+        };
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body {
+                @apply bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200;
+            }
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+<div class="max-w-6xl mx-auto bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col h-[85vh]">
+<div class="flex items-center justify-between px-4 py-2 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+<div class="flex items-center bg-slate-100/80 dark:bg-slate-900/50 p-1 rounded-lg">
+<button class="flex items-center space-x-1.5 px-3 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-primary font-medium text-xs">
+<span class="material-symbols-outlined text-[18px]">grid_on</span>
+<span>Table</span>
+</button>
+<button class="flex items-center space-x-1.5 px-3 py-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors text-xs">
+<span class="material-symbols-outlined text-[18px]">bar_chart</span>
+<span>Charts</span>
+</button>
+<button class="flex items-center space-x-1.5 px-3 py-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors text-xs">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Calendar</span>
+</button>
+<button class="flex items-center space-x-1.5 px-3 py-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors text-xs">
+<span class="material-symbols-outlined text-[18px]">view_kanban</span>
+<span>Kanban</span>
+</button>
+</div>
+<div class="flex items-center space-x-1">
+<button class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors rounded-md hover:bg-slate-100 dark:hover:bg-slate-700">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</button>
+<button class="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors rounded-md hover:bg-slate-100 dark:hover:bg-slate-700">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+<div class="h-4 w-px bg-slate-200 dark:bg-slate-700 mx-2"></div>
+<button class="flex items-center space-x-1 bg-primary text-white px-3 py-1.5 rounded-lg hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span class="text-xs font-medium">New Entry</span>
+</button>
+<button class="p-1.5 ml-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors rounded-md" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined text-[20px] dark:hidden">dark_mode</span>
+<span class="material-symbols-outlined text-[20px] hidden dark:block">light_mode</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-auto scrollbar-hide">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 z-10">
+<tr class="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+<th class="px-6 py-3 w-16 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-center border-r border-slate-100 dark:border-slate-700/50">#</th>
+<th class="px-6 py-3 min-w-[140px] text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest border-r border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-xs">sell</span>
+<span>Type</span>
+</div>
+</th>
+<th class="px-6 py-3 min-w-[120px] text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest text-right border-r border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center justify-end space-x-2">
+<span class="material-symbols-outlined text-xs">payments</span>
+<span>Amount</span>
+</div>
+</th>
+<th class="px-6 py-3 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest border-r border-slate-100 dark:border-slate-700/50">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-xs">subject</span>
+<span>Description</span>
+</div>
+</th>
+<th class="px-6 py-3 min-w-[140px] text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-xs">event</span>
+<span>Date</span>
+</div>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-slate-700/50">
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">1</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/50">Hotel</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">203.75</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Harbin Homestay</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2025-12-31</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">2</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/50">Flight</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">289.00</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Changchun to Xiamen</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-01-03</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">3</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/50">Hotel</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">219.79</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Changbaishan Resort</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-01-01</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">4</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/50">Leisure</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">235.00</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Spa Center</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-01-02</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">5</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">Attraction</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">325.00</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Ice and Snow World</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-12-31</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">6</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/50">Shopping</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">70.88</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Cotton Shoes</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2025-12-12</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">7</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/50">Transport</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">205.85</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Harbin to Changbaishan</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-01-01</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">8</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400 border border-teal-100 dark:border-teal-900/50">Public</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">20.00</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">City Bus</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2025-12-31</td>
+</tr>
+<tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors group">
+<td class="px-6 py-3.5 text-xs text-slate-400 dark:text-slate-500 text-center">9</td>
+<td class="px-6 py-3.5">
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pink-50 dark:bg-pink-900/30 text-pink-600 dark:text-pink-400 border border-pink-100 dark:border-pink-900/50">Taxi</span>
+</td>
+<td class="px-6 py-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 text-right font-mono">14.86</td>
+<td class="px-6 py-3.5 text-sm text-slate-600 dark:text-slate-400">Didi to Hotel</td>
+<td class="px-6 py-3.5 text-sm text-slate-500 dark:text-slate-400 font-mono">2026-01-01</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-3 border-t border-slate-200 dark:border-slate-700 bg-slate-50/30 dark:bg-slate-800/50 flex items-center justify-between">
+<div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                TOTAL: <span class="text-slate-700 dark:text-slate-200 ml-1">9 ENTRIES</span>
+</div>
+<div class="text-[11px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+                End of list
+            </div>
+</div>
+</div>
+
+</body></html>
