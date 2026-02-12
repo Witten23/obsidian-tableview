@@ -38,16 +38,24 @@ export default class TableViewPlugin extends Plugin {
   }
 
   /**
-   * 加载 Material Symbols 字体
+   * 加载 Material Symbols 字体（本地）
    */
   private loadMaterialSymbols() {
-    const linkId = 'tableview-material-symbols';
-    if (!document.getElementById(linkId)) {
-      const link = document.createElement('link');
-      link.id = linkId;
-      link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap';
-      document.head.appendChild(link);
+    const styleId = 'tableview-material-symbols';
+    if (!document.getElementById(styleId)) {
+      const fontPath = (this.app.vault.adapter as any).getResourcePath(
+        `${this.manifest.dir}/assets/MaterialSymbolsOutlined.woff2`
+      );
+      const style = document.createElement('style');
+      style.id = styleId;
+      style.textContent = `@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
+  src: url('${fontPath}') format('woff2');
+}`;
+      document.head.appendChild(style);
     }
   }
 

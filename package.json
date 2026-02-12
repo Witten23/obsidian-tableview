@@ -7,7 +7,7 @@
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
     "deploy": "npm run build && cp main.js manifest.json styles.css \"/d/个人资料/obsidian/知识库/.obsidian/plugins/obsidian-tableview/\"",
-    "deploy-win": "npm run build && xcopy /Y main.js \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\main.js*\" && xcopy /Y manifest.json \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\manifest.json*\" && xcopy /Y styles.css \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\styles.css*\"",
+    "deploy-win": "npm run build && xcopy /Y main.js \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\main.js*\" && xcopy /Y manifest.json \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\manifest.json*\" && xcopy /Y styles.css \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\styles.css*\" && xcopy /Y /I /E assets \"D:\\个人资料\\obsidian\\知识库\\.obsidian\\plugins\\obsidian-tableview\\assets\"",
     "version": "node version-bump.mjs && git add manifest.json versions.json"
   },
   "keywords": [
