@@ -265,8 +265,12 @@
   vertical-align: middle;
 }
 
-.tableview-table tr:hover td {
-  background-color: rgba(0, 0, 0, 0.04);
+.tableview-table td:not(:has(.editable-cell)):hover {
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.tableview-table td .editable-cell:not(.editing):hover {
+  background-color: rgba(0, 0, 0, 0.1);
 }
 
 .row-number-header,
@@ -849,7 +853,6 @@
 }
 
 .editable-cell.editable:hover {
-  background-color: rgba(0, 0, 0, 0.02);
   box-shadow: none;
 }
 

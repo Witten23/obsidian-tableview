@@ -405,7 +405,7 @@ const TableView: React.FC<TableViewProps> = ({
             {table.getRowModel().rows.map((row, rowIndex) => (
               <tr
                 key={row.id}
-                draggable={hoveredRowId === row.id}
+                draggable={hoveredRowId === row.id && !document.querySelector('.editable-cell.editing')}
                 onMouseEnter={() => setHoveredRowId(row.id)}
                 onMouseLeave={() => setHoveredRowId(null)}
                 onDragStart={(e) => {
